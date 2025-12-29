@@ -1,8 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Droplets, ArrowLeft, Download } from "lucide-react";
+import { Droplets, ArrowLeft, Download, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import InputPanel from "@/components/calculator/InputPanel";
+import StructureSelector, { StructureType } from "@/components/calculator/StructureSelector";
+import CircularPipeInputs from "@/components/calculator/inputs/CircularPipeInputs";
+import BoxCulvertInputs from "@/components/calculator/inputs/BoxCulvertInputs";
+import TrapezoidalChannelInputs from "@/components/calculator/inputs/TrapezoidalChannelInputs";
+import RectangularChannelInputs from "@/components/calculator/inputs/RectangularChannelInputs";
+import TriangularChannelInputs from "@/components/calculator/inputs/TriangularChannelInputs";
 import ResultsPanel from "@/components/calculator/ResultsPanel";
 import { 
   calculatePipeFullFlow, 
@@ -13,8 +18,21 @@ import {
 } from "@/lib/hydraulics";
 import { toast } from "sonner";
 
+const structureLabels: Record<StructureType, string> = {
+  circular_pipe: 'Circular Pipe',
+  circular_culvert: 'Circular Culvert',
+  box_culvert: 'Box Culvert',
+  rectangular_channel: 'Rectangular Channel',
+  trapezoidal_channel: 'Trapezoidal Channel',
+  triangular_channel: 'Triangular Channel',
+  arc_channel: 'Arc Channel'
+};
+
 const Calculator = () => {
-  // Input state
+  // Structure type selection
+  const [structureType, setStructureType] = useState<StructureType | null>(null);
+
+  // Circular pipe/culvert inputs
   const [diameter, setDiameter] = useState<number>(300);
   const [length, setLength] = useState<number>(100);
   const [slope, setSlope] = useState<number>(0.01);
@@ -22,37 +40,87 @@ const Calculator = () => {
   const [manningN, setManningN] = useState<number>(0.013);
   const [designFlow, setDesignFlow] = useState<string>("");
 
+  // Box culvert inputs
+  const [boxWidth, setBoxWidth] = useState<number>(1200);
+  const [boxHeight, setBoxHeight] = useState<number>(900);
+  const [inletType, setInletType] = useState<string>("headwall");
+
+  // Channel inputs
+  const [channelWidth, setChannelWidth] = useState<number>(2);
+  const [channelDepth, setChannelDepth] = useState<number>(1);
+  const [bottomWidth, setBottomWidth] = useState<number>(1);
+  const [sideSlope, setSideSlope] = useState<number>(2);
+  const [channelLength, setChannelLength] = useState<number>(100);
+
   // Results state
   const [results, setResults] = useState<PipeResults | null>(null);
   const [checks, setChecks] = useState<DesignChecks | null>(null);
 
   const handleCalculate = () => {
-    // Convert diameter from mm to m
-    const diameterM = diameter / 1000;
+    if (!structureType) return;
+
+    let diameterM: number;
+    let calculationLength: number;
+
+    // Determine dimensions based on structure type
+    switch (structureType) {
+      case 'circular_pipe':
+      case 'circular_culvert':
+        diameterM = diameter / 1000;
+        calculationLength = length;
+        break;
+      case 'box_culvert':
+        // Hydraulic diameter for box: 4A/P = 4*w*h / (2w + 2h) = 2*w*h / (w+h)
+        const wM = boxWidth / 1000;
+        const hM = boxHeight / 1000;
+        diameterM = (2 * wM * hM) / (wM + hM);
+        calculationLength = length;
+        break;
+      case 'rectangular_channel':
+        // Hydraulic radius for rectangular: A/P = b*y / (b + 2y)
+        const rArea = channelWidth * channelDepth;
+        const rPerimeter = channelWidth + 2 * channelDepth;
+        diameterM = (4 * rArea) / rPerimeter;
+        calculationLength = channelLength;
+        break;
+      case 'trapezoidal_channel':
+        // A = (b + z*y) * y, P = b + 2*y*sqrt(1+z²)
+        const tArea = (bottomWidth + sideSlope * channelDepth) * channelDepth;
+        const tPerimeter = bottomWidth + 2 * channelDepth * Math.sqrt(1 + sideSlope * sideSlope);
+        diameterM = (4 * tArea) / tPerimeter;
+        calculationLength = channelLength;
+        break;
+      case 'triangular_channel':
+        // A = z*y², P = 2*y*sqrt(1+z²)
+        const triArea = sideSlope * channelDepth * channelDepth;
+        const triPerimeter = 2 * channelDepth * Math.sqrt(1 + sideSlope * sideSlope);
+        diameterM = (4 * triArea) / triPerimeter;
+        calculationLength = channelLength;
+        break;
+      default:
+        return;
+    }
     
-    // Calculate full flow
+    // Calculate full flow using equivalent hydraulic diameter
     const fullFlowResults = calculatePipeFullFlow({
       diameter: diameterM,
-      length,
+      length: calculationLength,
       slope,
       manningN
     });
 
     let finalResults = fullFlowResults;
-    const flowValue = designFlow ? parseFloat(designFlow) / 1000 : 0; // Convert L/s to m³/s
+    const flowValue = designFlow ? parseFloat(designFlow) / 1000 : 0;
 
-    // If design flow provided, calculate partial flow
     if (flowValue > 0) {
       finalResults = calculatePartialFlow(fullFlowResults, flowValue, diameterM, manningN, slope);
     }
 
-    // Perform design checks
     const designChecks = performDesignChecks(finalResults, flowValue > 0 ? flowValue : undefined);
 
     setResults(finalResults);
     setChecks(designChecks);
 
-    // Show summary toast
     const passedAll = designChecks.velocityCheck.passed && 
                       designChecks.capacityCheck.passed && 
                       designChecks.selfCleansingCheck.passed;
@@ -71,13 +139,140 @@ const Calculator = () => {
     setMaterial("concrete");
     setManningN(0.013);
     setDesignFlow("");
+    setBoxWidth(1200);
+    setBoxHeight(900);
+    setInletType("headwall");
+    setChannelWidth(2);
+    setChannelDepth(1);
+    setBottomWidth(1);
+    setSideSlope(2);
+    setChannelLength(100);
     setResults(null);
     setChecks(null);
     toast.info("Inputs reset to defaults.");
   };
 
+  const handleBackToSelection = () => {
+    setStructureType(null);
+    setResults(null);
+    setChecks(null);
+  };
+
   const handleExport = () => {
     toast.info("PDF export will be available with user authentication.");
+  };
+
+  const renderInputPanel = () => {
+    if (!structureType) return null;
+
+    switch (structureType) {
+      case 'circular_pipe':
+      case 'circular_culvert':
+        return (
+          <CircularPipeInputs
+            diameter={diameter}
+            setDiameter={setDiameter}
+            length={length}
+            setLength={setLength}
+            slope={slope}
+            setSlope={setSlope}
+            material={material}
+            setMaterial={setMaterial}
+            manningN={manningN}
+            setManningN={setManningN}
+            designFlow={designFlow}
+            setDesignFlow={setDesignFlow}
+            onCalculate={handleCalculate}
+            onReset={handleReset}
+          />
+        );
+      case 'box_culvert':
+        return (
+          <BoxCulvertInputs
+            width={boxWidth}
+            setWidth={setBoxWidth}
+            height={boxHeight}
+            setHeight={setBoxHeight}
+            length={length}
+            setLength={setLength}
+            slope={slope}
+            setSlope={setSlope}
+            manningN={manningN}
+            setManningN={setManningN}
+            inletType={inletType}
+            setInletType={setInletType}
+            designFlow={designFlow}
+            setDesignFlow={setDesignFlow}
+            onCalculate={handleCalculate}
+            onReset={handleReset}
+          />
+        );
+      case 'rectangular_channel':
+        return (
+          <RectangularChannelInputs
+            width={channelWidth}
+            setWidth={setChannelWidth}
+            depth={channelDepth}
+            setDepth={setChannelDepth}
+            channelLength={channelLength}
+            setChannelLength={setChannelLength}
+            slope={slope}
+            setSlope={setSlope}
+            manningN={manningN}
+            setManningN={setManningN}
+            designFlow={designFlow}
+            setDesignFlow={setDesignFlow}
+            onCalculate={handleCalculate}
+            onReset={handleReset}
+          />
+        );
+      case 'trapezoidal_channel':
+        return (
+          <TrapezoidalChannelInputs
+            bottomWidth={bottomWidth}
+            setBottomWidth={setBottomWidth}
+            sideSlope={sideSlope}
+            setSideSlope={setSideSlope}
+            depth={channelDepth}
+            setDepth={setChannelDepth}
+            channelLength={channelLength}
+            setChannelLength={setChannelLength}
+            slope={slope}
+            setSlope={setSlope}
+            manningN={manningN}
+            setManningN={setManningN}
+            designFlow={designFlow}
+            setDesignFlow={setDesignFlow}
+            onCalculate={handleCalculate}
+            onReset={handleReset}
+          />
+        );
+      case 'triangular_channel':
+        return (
+          <TriangularChannelInputs
+            sideSlope={sideSlope}
+            setSideSlope={setSideSlope}
+            depth={channelDepth}
+            setDepth={setChannelDepth}
+            channelLength={channelLength}
+            setChannelLength={setChannelLength}
+            slope={slope}
+            setSlope={setSlope}
+            manningN={manningN}
+            setManningN={setManningN}
+            designFlow={designFlow}
+            setDesignFlow={setDesignFlow}
+            onCalculate={handleCalculate}
+            onReset={handleReset}
+          />
+        );
+      default:
+        return (
+          <div className="p-6 text-center text-muted-foreground">
+            This structure type is coming soon.
+          </div>
+        );
+    }
   };
 
   return (
@@ -99,7 +294,13 @@ const Calculator = () => {
                 Home
               </Link>
               <span className="text-border">/</span>
-              <span className="text-foreground">Pipe Calculator</span>
+              <span className="text-foreground">Calculator</span>
+              {structureType && (
+                <>
+                  <span className="text-border">/</span>
+                  <span className="text-foreground">{structureLabels[structureType]}</span>
+                </>
+              )}
             </div>
           </div>
           
@@ -125,38 +326,70 @@ const Calculator = () => {
       {/* Main Content */}
       <main className="flex-1 container mx-auto px-6 py-6">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground mb-1">Pipe Flow Calculator</h1>
+          <h1 className="text-2xl font-bold text-foreground mb-1">Hydraulic Calculator</h1>
           <p className="text-muted-foreground">
-            Calculate hydraulic capacity using Manning's equation for circular pipes.
+            Calculate hydraulic capacity using Manning's equation for pipes and channels.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[calc(100vh-220px)]">
-          {/* Input Panel */}
-          <InputPanel
-            diameter={diameter}
-            setDiameter={setDiameter}
-            length={length}
-            setLength={setLength}
-            slope={slope}
-            setSlope={setSlope}
-            material={material}
-            setMaterial={setMaterial}
-            manningN={manningN}
-            setManningN={setManningN}
-            designFlow={designFlow}
-            setDesignFlow={setDesignFlow}
-            onCalculate={handleCalculate}
-            onReset={handleReset}
+        {/* Step 1: Structure Selection */}
+        {!structureType && (
+          <StructureSelector 
+            selectedType={structureType} 
+            onSelect={setStructureType} 
           />
+        )}
 
-          {/* Results Panel */}
-          <ResultsPanel
-            results={results}
-            checks={checks}
-            hasDesignFlow={!!designFlow}
-          />
-        </div>
+        {/* Step 2: Input Form + Results */}
+        {structureType && (
+          <>
+            {/* Back button */}
+            <div className="mb-4">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={handleBackToSelection}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <ChevronLeft className="w-4 h-4 mr-1" />
+                Change structure type
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-[calc(100vh-280px)]">
+              {/* Input Panel */}
+              <div className="bg-card border border-border p-6 h-full">
+                <h2 className="text-lg font-semibold text-foreground mb-6">
+                  {structureLabels[structureType]} Parameters
+                </h2>
+                {renderInputPanel()}
+              </div>
+
+              {/* Results Panel */}
+              <ResultsPanel
+                results={results}
+                checks={checks}
+                hasDesignFlow={!!designFlow}
+              />
+            </div>
+          </>
+        )}
+
+        {/* Save prompt for guests */}
+        {structureType && results && (
+          <div className="mt-6 p-4 bg-muted/50 border border-border">
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <p className="text-sm text-muted-foreground">
+                Sign in to save your calculations and export PDF reports.
+              </p>
+              <Link to="/auth">
+                <Button variant="secondary" size="sm">
+                  Sign in to save projects
+                </Button>
+              </Link>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );
