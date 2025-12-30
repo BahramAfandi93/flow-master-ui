@@ -383,7 +383,7 @@ const Calculator = () => {
                 Sign in to save your calculations and export PDF reports.
               </p>
               <Link to="/auth">
-                <Button variant="default" size="sm">
+                <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
                   Sign in to save projects
                 </Button>
               </Link>
