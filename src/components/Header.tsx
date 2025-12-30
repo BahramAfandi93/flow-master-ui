@@ -1,8 +1,12 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Droplets } from "lucide-react";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const Header = () => {
+  const { t } = useTranslation();
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
@@ -18,22 +22,23 @@ const Header = () => {
             Home
           </Link>
           <Link to="/calculator" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-            Calculator
+            {t('nav.calculator')}
           </Link>
           <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-            Features
+            {t('nav.features')}
           </a>
         </nav>
 
         <div className="flex items-center gap-3">
+          <LanguageSwitcher />
           <Link to="/auth">
             <Button variant="outline" size="sm">
-              Sign In
+              {t('nav.signIn')}
             </Button>
           </Link>
-          <Link to="/calculator">
+          <Link to="/calculator" className="hidden sm:block">
             <Button size="sm">
-              Start Calculating
+              {t('hero.startCalculating')}
             </Button>
           </Link>
         </div>
