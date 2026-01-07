@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Droplets, ArrowLeft, Download, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import StructureSelector, { StructureType } from "@/components/calculator/StructureSelector";
-import CircularPipeInputs from "@/components/calculator/inputs/CircularPipeInputs";
 import CircularCulvertInputs from "@/components/calculator/inputs/CircularCulvertInputs";
 import BoxCulvertInputs from "@/components/calculator/inputs/BoxCulvertInputs";
 import TrapezoidalChannelInputs from "@/components/calculator/inputs/TrapezoidalChannelInputs";
@@ -20,7 +19,6 @@ import {
 import { toast } from "sonner";
 
 const structureLabels: Record<StructureType, string> = {
-  circular_pipe: 'Circular Pipe',
   circular_culvert: 'Circular Culvert',
   box_culvert: 'Box Culvert',
   rectangular_channel: 'Rectangular Channel',
@@ -70,7 +68,6 @@ const Calculator = () => {
 
     // Determine dimensions based on structure type
     switch (structureType) {
-      case 'circular_pipe':
       case 'circular_culvert':
         diameterM = diameter / 1000;
         calculationLength = length;
@@ -175,25 +172,6 @@ const Calculator = () => {
     if (!structureType) return null;
 
     switch (structureType) {
-      case 'circular_pipe':
-        return (
-          <CircularPipeInputs
-            diameter={diameter}
-            setDiameter={setDiameter}
-            length={length}
-            setLength={setLength}
-            slope={slope}
-            setSlope={setSlope}
-            material={material}
-            setMaterial={setMaterial}
-            manningN={manningN}
-            setManningN={setManningN}
-            designFlow={designFlow}
-            setDesignFlow={setDesignFlow}
-            onCalculate={handleCalculate}
-            onReset={handleReset}
-          />
-        );
       case 'circular_culvert':
         return (
           <CircularCulvertInputs
