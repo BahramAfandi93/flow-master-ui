@@ -1,4 +1,5 @@
 import { Circle, Square, Triangle, Waves, Lock, RectangleHorizontal } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export type StructureType = 
   | 'circular_culvert' 
@@ -10,8 +11,8 @@ export type StructureType =
 
 interface StructureOption {
   type: StructureType;
-  label: string;
-  description: string;
+  labelKey: string;
+  descKey: string;
   icon: React.ReactNode;
   available: boolean;
 }
@@ -19,36 +20,36 @@ interface StructureOption {
 const structureOptions: StructureOption[] = [
   {
     type: 'circular_culvert',
-    label: 'Circular Culvert',
-    description: 'Road crossing culverts',
+    labelKey: 'calculator.circularCulvert',
+    descKey: 'calculator.circularCulvertDesc',
     icon: <Circle className="w-6 h-6" />,
     available: true
   },
   {
     type: 'box_culvert',
-    label: 'Box Culvert',
-    description: 'Rectangular concrete culverts',
+    labelKey: 'calculator.boxCulvert',
+    descKey: 'calculator.boxCulvertDesc',
     icon: <RectangleHorizontal className="w-6 h-6" />,
     available: true
   },
   {
     type: 'rectangular_channel',
-    label: 'Rectangular Channel',
-    description: 'Open channels with vertical sides',
+    labelKey: 'calculator.rectangularChannel',
+    descKey: 'calculator.rectangularChannelDesc',
     icon: <Square className="w-6 h-6" />,
     available: false
   },
   {
     type: 'trapezoidal_channel',
-    label: 'Trapezoidal Channel',
-    description: 'Open channels with sloped sides',
+    labelKey: 'calculator.trapezoidalChannel',
+    descKey: 'calculator.trapezoidalChannelDesc',
     icon: <Waves className="w-6 h-6" />,
     available: false
   },
   {
     type: 'triangular_channel',
-    label: 'Triangular Channel',
-    description: 'V-shaped drainage channels',
+    labelKey: 'calculator.triangularChannel',
+    descKey: 'calculator.triangularChannelDesc',
     icon: <Triangle className="w-6 h-6" />,
     available: false
   }
@@ -60,11 +61,13 @@ interface StructureSelectorProps {
 }
 
 const StructureSelector = ({ selectedType, onSelect }: StructureSelectorProps) => {
+  const { t } = useTranslation();
+
   return (
     <div className="bg-card border border-border p-6">
-      <h2 className="text-lg font-semibold text-foreground mb-2">Select Structure Type</h2>
+      <h2 className="text-lg font-semibold text-foreground mb-2">{t('calculator.selectStructure')}</h2>
       <p className="text-sm text-muted-foreground mb-6">
-        Choose the hydraulic structure you want to calculate
+        {t('calculator.selectStructureDesc')}
       </p>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -102,10 +105,10 @@ const StructureSelector = ({ selectedType, onSelect }: StructureSelectorProps) =
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-medium text-foreground text-sm">
-                  {option.label}
+                  {t(option.labelKey)}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {option.available ? option.description : 'Coming soon with sign-in'}
+                  {option.available ? t(option.descKey) : t('calculator.comingSoon')}
                 </p>
               </div>
             </div>
