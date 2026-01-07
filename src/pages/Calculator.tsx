@@ -220,16 +220,16 @@ const Calculator = () => {
             setWidth={setBoxWidth}
             height={boxHeight}
             setHeight={setBoxHeight}
-            length={length}
-            setLength={setLength}
+            flowHeight={flowHeight}
+            setFlowHeight={setFlowHeight}
             slope={slope}
             setSlope={setSlope}
-            manningN={manningN}
-            setManningN={setManningN}
-            inletType={inletType}
-            setInletType={setInletType}
-            designFlow={designFlow}
-            setDesignFlow={setDesignFlow}
+            rainIntensity={rainIntensity}
+            setRainIntensity={setRainIntensity}
+            calculationArea={calculationArea}
+            setCalculationArea={setCalculationArea}
+            material={material}
+            setMaterial={setMaterial}
             onCalculate={handleCalculate}
             onReset={handleReset}
           />
