@@ -9,25 +9,23 @@ interface BoxCulvertInputsProps {
   setWidth: (value: number) => void;
   height: number;
   setHeight: (value: number) => void;
-  length: number;
-  setLength: (value: number) => void;
+  flowHeight: number;
+  setFlowHeight: (value: number) => void;
   slope: number;
   setSlope: (value: number) => void;
-  manningN: number;
-  setManningN: (value: number) => void;
-  inletType: string;
-  setInletType: (value: string) => void;
-  designFlow: string;
-  setDesignFlow: (value: string) => void;
+  rainIntensity: number;
+  setRainIntensity: (value: number) => void;
+  calculationArea: number;
+  setCalculationArea: (value: number) => void;
+  material: string;
+  setMaterial: (value: string) => void;
   onCalculate: () => void;
   onReset: () => void;
 }
 
-const inletTypes = [
-  { value: 'headwall', label: 'Headwall' },
-  { value: 'wingwall_30', label: 'Wingwall (30°)' },
-  { value: 'wingwall_45', label: 'Wingwall (45°)' },
-  { value: 'projecting', label: 'Projecting' }
+const materials = [
+  { value: 'concrete', label: 'Concrete', n: 0.013 },
+  { value: 'pvc', label: 'PVC', n: 0.009 },
 ];
 
 const BoxCulvertInputs = ({
@@ -35,16 +33,16 @@ const BoxCulvertInputs = ({
   setWidth,
   height,
   setHeight,
-  length,
-  setLength,
+  flowHeight,
+  setFlowHeight,
   slope,
   setSlope,
-  manningN,
-  setManningN,
-  inletType,
-  setInletType,
-  designFlow,
-  setDesignFlow,
+  rainIntensity,
+  setRainIntensity,
+  calculationArea,
+  setCalculationArea,
+  material,
+  setMaterial,
   onCalculate,
   onReset
 }: BoxCulvertInputsProps) => {
@@ -77,17 +75,21 @@ const BoxCulvertInputs = ({
         />
       </div>
 
-      {/* Length */}
+      {/* Flow Height */}
       <div className="space-y-2">
-        <Label htmlFor="length">Culvert Length (m)</Label>
+        <Label htmlFor="flowHeight">Flow Height (%)</Label>
         <Input
-          id="length"
+          id="flowHeight"
           type="number"
-          step="0.1"
-          min="0.1"
-          value={length}
-          onChange={(e) => setLength(Number(e.target.value))}
+          step="1"
+          min="1"
+          max="100"
+          value={flowHeight}
+          onChange={(e) => setFlowHeight(Number(e.target.value))}
         />
+        <p className="text-xs text-muted-foreground">
+          Percentage of culvert height filled with water
+        </p>
       </div>
 
       {/* Slope */}
@@ -98,63 +100,55 @@ const BoxCulvertInputs = ({
           type="number"
           step="0.01"
           min="0.01"
-          value={(slope * 100).toFixed(2)}
-          onChange={(e) => setSlope(Number(e.target.value) / 100)}
+          value={slope}
+          onChange={(e) => setSlope(Number(e.target.value))}
         />
         <p className="text-xs text-muted-foreground">
-          = {(slope * 1000).toFixed(1)} ‰ or 1:{(1/slope).toFixed(0)}
+          = {(slope * 10).toFixed(1)} ‰ or 1:{(100/slope).toFixed(0)}
         </p>
       </div>
 
-      {/* Inlet Type */}
+      {/* Rain Intensity */}
       <div className="space-y-2">
-        <Label>Inlet Type</Label>
-        <Select value={inletType} onValueChange={setInletType}>
+        <Label htmlFor="rainIntensity">Rain Intensity (L/s/Ha)</Label>
+        <Input
+          id="rainIntensity"
+          type="number"
+          step="1"
+          min="1"
+          value={rainIntensity}
+          onChange={(e) => setRainIntensity(Number(e.target.value))}
+        />
+      </div>
+
+      {/* Calculation Area */}
+      <div className="space-y-2">
+        <Label htmlFor="calculationArea">Calculation Area (Ha)</Label>
+        <Input
+          id="calculationArea"
+          type="number"
+          step="0.01"
+          min="0.01"
+          value={calculationArea}
+          onChange={(e) => setCalculationArea(Number(e.target.value))}
+        />
+      </div>
+
+      {/* Material */}
+      <div className="space-y-2">
+        <Label>Material</Label>
+        <Select value={material} onValueChange={setMaterial}>
           <SelectTrigger>
-            <SelectValue placeholder="Select inlet type" />
+            <SelectValue placeholder="Select material" />
           </SelectTrigger>
           <SelectContent>
-            {inletTypes.map((type) => (
-              <SelectItem key={type.value} value={type.value}>
-                {type.label}
+            {materials.map((m) => (
+              <SelectItem key={m.value} value={m.value}>
+                {m.label} (n={m.n})
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-      </div>
-
-      {/* Manning's n */}
-      <div className="space-y-2">
-        <Label htmlFor="manningN">Manning's n</Label>
-        <Input
-          id="manningN"
-          type="number"
-          step="0.001"
-          min="0.001"
-          max="0.1"
-          value={manningN}
-          onChange={(e) => setManningN(Number(e.target.value))}
-        />
-        <p className="text-xs text-muted-foreground">
-          Concrete: 0.012-0.015
-        </p>
-      </div>
-
-      <div className="border-t border-border pt-5 mt-5">
-        <h3 className="text-sm font-medium text-foreground mb-4">Design Flow (Optional)</h3>
-        
-        <div className="space-y-2">
-          <Label htmlFor="designFlow">Flow Rate (L/s)</Label>
-          <Input
-            id="designFlow"
-            type="number"
-            step="0.1"
-            min="0"
-            placeholder="Leave empty for full flow"
-            value={designFlow}
-            onChange={(e) => setDesignFlow(e.target.value)}
-          />
-        </div>
       </div>
 
       {/* Action Buttons */}
