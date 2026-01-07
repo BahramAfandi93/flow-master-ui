@@ -1,7 +1,6 @@
-import { Circle, Square, Triangle, Waves } from "lucide-react";
+import { Circle, Square, Triangle, Waves, Lock, RectangleHorizontal } from "lucide-react";
 
 export type StructureType = 
-  | 'circular_pipe' 
   | 'circular_culvert' 
   | 'box_culvert' 
   | 'rectangular_channel' 
@@ -14,44 +13,44 @@ interface StructureOption {
   label: string;
   description: string;
   icon: React.ReactNode;
+  available: boolean;
 }
 
 const structureOptions: StructureOption[] = [
   {
-    type: 'circular_pipe',
-    label: 'Circular Pipe',
-    description: 'Storm/sanitary sewer pipes',
-    icon: <Circle className="w-6 h-6" />
-  },
-  {
     type: 'circular_culvert',
     label: 'Circular Culvert',
     description: 'Road crossing culverts',
-    icon: <Circle className="w-6 h-6" />
+    icon: <Circle className="w-6 h-6" />,
+    available: true
   },
   {
     type: 'box_culvert',
     label: 'Box Culvert',
     description: 'Rectangular concrete culverts',
-    icon: <Square className="w-6 h-6" />
+    icon: <RectangleHorizontal className="w-6 h-6" />,
+    available: true
   },
   {
     type: 'rectangular_channel',
     label: 'Rectangular Channel',
     description: 'Open channels with vertical sides',
-    icon: <Square className="w-6 h-6" />
+    icon: <Square className="w-6 h-6" />,
+    available: false
   },
   {
     type: 'trapezoidal_channel',
     label: 'Trapezoidal Channel',
     description: 'Open channels with sloped sides',
-    icon: <Waves className="w-6 h-6" />
+    icon: <Waves className="w-6 h-6" />,
+    available: false
   },
   {
     type: 'triangular_channel',
     label: 'Triangular Channel',
     description: 'V-shaped drainage channels',
-    icon: <Triangle className="w-6 h-6" />
+    icon: <Triangle className="w-6 h-6" />,
+    available: false
   }
 ];
 
@@ -72,21 +71,31 @@ const StructureSelector = ({ selectedType, onSelect }: StructureSelectorProps) =
         {structureOptions.map((option) => (
           <button
             key={option.type}
-            onClick={() => onSelect(option.type)}
+            onClick={() => option.available && onSelect(option.type)}
+            disabled={!option.available}
             className={`
-              p-4 border text-left transition-all
-              ${selectedType === option.type 
-                ? 'border-primary bg-primary/5 ring-1 ring-primary' 
-                : 'border-border hover:border-primary/50 hover:bg-muted/50'
+              p-4 border text-left transition-all relative
+              ${!option.available 
+                ? 'border-border bg-muted/30 cursor-not-allowed opacity-60'
+                : selectedType === option.type 
+                  ? 'border-primary bg-primary/5 ring-1 ring-primary' 
+                  : 'border-border hover:border-primary/50 hover:bg-muted/50'
               }
             `}
           >
+            {!option.available && (
+              <div className="absolute top-2 right-2">
+                <Lock className="w-4 h-4 text-muted-foreground" />
+              </div>
+            )}
             <div className="flex items-start gap-3">
               <div className={`
                 p-2 rounded
-                ${selectedType === option.type 
-                  ? 'bg-primary text-primary-foreground' 
-                  : 'bg-muted text-muted-foreground'
+                ${!option.available
+                  ? 'bg-muted text-muted-foreground'
+                  : selectedType === option.type 
+                    ? 'bg-primary text-primary-foreground' 
+                    : 'bg-muted text-muted-foreground'
                 }
               `}>
                 {option.icon}
@@ -96,7 +105,7 @@ const StructureSelector = ({ selectedType, onSelect }: StructureSelectorProps) =
                   {option.label}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {option.description}
+                  {option.available ? option.description : 'Coming soon with sign-in'}
                 </p>
               </div>
             </div>
