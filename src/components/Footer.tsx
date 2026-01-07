@@ -1,6 +1,9 @@
 import { Droplets } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const Footer = () => {
+  const { t } = useTranslation();
+  
   return (
     <footer className="bg-secondary py-12">
       <div className="container mx-auto px-6">
@@ -13,11 +16,11 @@ const Footer = () => {
           </div>
           
           <p className="text-secondary-foreground/70 text-sm">
-            Engineering-grade hydraulic calculations for civil engineers.
+            {t('footer.tagline')}
           </p>
           
           <p className="text-secondary-foreground/50 text-sm">
-            © {new Date().getFullYear()} FlowMaster
+            {t('footer.copyright', { year: new Date().getFullYear() })}
           </p>
         </div>
       </div>

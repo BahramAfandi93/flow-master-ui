@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Droplets, ArrowLeft, Download, ChevronLeft } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import StructureSelector, { StructureType } from "@/components/calculator/StructureSelector";
 import CircularCulvertInputs from "@/components/calculator/inputs/CircularCulvertInputs";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import BoxCulvertInputs from "@/components/calculator/inputs/BoxCulvertInputs";
 import TrapezoidalChannelInputs from "@/components/calculator/inputs/TrapezoidalChannelInputs";
 import RectangularChannelInputs from "@/components/calculator/inputs/RectangularChannelInputs";
@@ -18,16 +20,17 @@ import {
 } from "@/lib/hydraulics";
 import { toast } from "sonner";
 
-const structureLabels: Record<StructureType, string> = {
-  circular_culvert: 'Circular Culvert',
-  box_culvert: 'Box Culvert',
-  rectangular_channel: 'Rectangular Channel',
-  trapezoidal_channel: 'Trapezoidal Channel',
-  triangular_channel: 'Triangular Channel',
-  arc_channel: 'Arc Channel'
+const structureLabelKeys: Record<StructureType, string> = {
+  circular_culvert: 'calculator.circularCulvert',
+  box_culvert: 'calculator.boxCulvert',
+  rectangular_channel: 'calculator.rectangularChannel',
+  trapezoidal_channel: 'calculator.trapezoidalChannel',
+  triangular_channel: 'calculator.triangularChannel',
+  arc_channel: 'calculator.triangularChannel'
 };
 
 const Calculator = () => {
+  const { t } = useTranslation();
   // Structure type selection
   const [structureType, setStructureType] = useState<StructureType | null>(null);
 
@@ -274,7 +277,7 @@ const Calculator = () => {
       default:
         return (
           <div className="p-6 text-center text-muted-foreground">
-            This structure type is coming soon.
+            {t('calculator.comingSoonMessage')}
           </div>
         );
     }
@@ -296,20 +299,21 @@ const Calculator = () => {
             <div className="hidden md:flex items-center gap-2 text-sm">
               <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors">
                 <ArrowLeft className="w-4 h-4 inline mr-1" />
-                Home
+                {t('nav.home')}
               </Link>
               <span className="text-border">/</span>
-              <span className="text-foreground">Calculator</span>
+              <span className="text-foreground">{t('nav.calculator')}</span>
               {structureType && (
                 <>
                   <span className="text-border">/</span>
-                  <span className="text-foreground">{structureLabels[structureType]}</span>
+                  <span className="text-foreground">{t(structureLabelKeys[structureType])}</span>
                 </>
               )}
             </div>
           </div>
           
           <div className="flex items-center gap-3">
+            <LanguageSwitcher />
             <Button 
               variant="outline" 
               size="sm"
@@ -317,11 +321,11 @@ const Calculator = () => {
               disabled={!results}
             >
               <Download className="w-4 h-4 mr-2" />
-              Export PDF
+              {t('calculator.exportPdf')}
             </Button>
             <Link to="/auth">
               <Button size="sm">
-                Sign In
+                {t('nav.signIn')}
               </Button>
             </Link>
           </div>
@@ -331,9 +335,9 @@ const Calculator = () => {
       {/* Main Content */}
       <main className="flex-1 container mx-auto px-6 py-6">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground mb-1">Hydraulic Calculator</h1>
+          <h1 className="text-2xl font-bold text-foreground mb-1">{t('calculator.title')}</h1>
           <p className="text-muted-foreground">
-            Calculate hydraulic capacity using Manning's equation for pipes and channels.
+            {t('calculator.subtitle')}
           </p>
         </div>
 
@@ -357,7 +361,7 @@ const Calculator = () => {
                 className="text-muted-foreground hover:text-foreground"
               >
                 <ChevronLeft className="w-4 h-4 mr-1" />
-                Change structure type
+                {t('calculator.changeStructure')}
               </Button>
             </div>
 
@@ -365,7 +369,7 @@ const Calculator = () => {
               {/* Input Panel */}
               <div className="bg-card border border-border p-6 h-full">
                 <h2 className="text-lg font-semibold text-foreground mb-6">
-                  {structureLabels[structureType]} Parameters
+                  {t(structureLabelKeys[structureType])} {t('calculator.parameters')}
                 </h2>
                 {renderInputPanel()}
               </div>
@@ -385,11 +389,11 @@ const Calculator = () => {
           <div className="mt-6 p-4 bg-muted/50 border border-border">
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <p className="text-sm text-muted-foreground">
-                Sign in to save your calculations and export PDF reports.
+                {t('calculator.signInPrompt')}
               </p>
               <Link to="/auth">
                 <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-                  Sign in to save projects
+                  {t('calculator.signInToSaveProjects')}
                 </Button>
               </Link>
             </div>

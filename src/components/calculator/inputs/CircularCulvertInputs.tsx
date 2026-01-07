@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Calculator, RotateCcw } from "lucide-react";
 import { standardDiameters } from "@/lib/hydraulics";
+import { useTranslation } from "react-i18next";
 
 interface CircularCulvertInputsProps {
   diameter: number;
@@ -22,11 +23,6 @@ interface CircularCulvertInputsProps {
   onReset: () => void;
 }
 
-const materials = [
-  { value: 'concrete', label: 'Concrete', n: 0.013 },
-  { value: 'pvc', label: 'PVC', n: 0.009 },
-];
-
 const CircularCulvertInputs = ({
   diameter,
   setDiameter,
@@ -43,12 +39,18 @@ const CircularCulvertInputs = ({
   onCalculate,
   onReset
 }: CircularCulvertInputsProps) => {
+  const { t } = useTranslation();
+
+  const materials = [
+    { value: 'concrete', labelKey: 'calculator.concrete', n: 0.013 },
+    { value: 'pvc', labelKey: 'calculator.pvc', n: 0.009 },
+  ];
 
   return (
     <div className="space-y-5">
       {/* Diameter */}
       <div className="space-y-2">
-        <Label htmlFor="diameter">Diameter (mm)</Label>
+        <Label htmlFor="diameter">{t('calculator.diameter')}</Label>
         <Select 
           value={diameter.toString()} 
           onValueChange={(v) => setDiameter(Number(v))}
@@ -68,7 +70,7 @@ const CircularCulvertInputs = ({
 
       {/* Flow Height */}
       <div className="space-y-2">
-        <Label htmlFor="flowHeight">Flow Height (%)</Label>
+        <Label htmlFor="flowHeight">{t('calculator.flowHeight')}</Label>
         <Input
           id="flowHeight"
           type="number"
@@ -79,13 +81,13 @@ const CircularCulvertInputs = ({
           onChange={(e) => setFlowHeight(Number(e.target.value))}
         />
         <p className="text-xs text-muted-foreground">
-          Percentage of pipe diameter filled with water
+          {t('calculator.flowHeightDesc')}
         </p>
       </div>
 
       {/* Slope */}
       <div className="space-y-2">
-        <Label htmlFor="slope">Slope (%)</Label>
+        <Label htmlFor="slope">{t('calculator.slope')}</Label>
         <Input
           id="slope"
           type="number"
@@ -101,7 +103,7 @@ const CircularCulvertInputs = ({
 
       {/* Rain Intensity */}
       <div className="space-y-2">
-        <Label htmlFor="rainIntensity">Rain Intensity (L/s/Ha)</Label>
+        <Label htmlFor="rainIntensity">{t('calculator.rainIntensity')}</Label>
         <Input
           id="rainIntensity"
           type="number"
@@ -114,7 +116,7 @@ const CircularCulvertInputs = ({
 
       {/* Calculation Area */}
       <div className="space-y-2">
-        <Label htmlFor="calculationArea">Calculation Area (Ha)</Label>
+        <Label htmlFor="calculationArea">{t('calculator.calculationArea')}</Label>
         <Input
           id="calculationArea"
           type="number"
@@ -127,7 +129,7 @@ const CircularCulvertInputs = ({
 
       {/* Material */}
       <div className="space-y-2">
-        <Label>Material</Label>
+        <Label>{t('calculator.material')}</Label>
         <Select value={material} onValueChange={setMaterial}>
           <SelectTrigger>
             <SelectValue placeholder="Select material" />
@@ -135,7 +137,7 @@ const CircularCulvertInputs = ({
           <SelectContent>
             {materials.map((m) => (
               <SelectItem key={m.value} value={m.value}>
-                {m.label} (n={m.n})
+                {t(m.labelKey)} (n={m.n})
               </SelectItem>
             ))}
           </SelectContent>
@@ -146,7 +148,7 @@ const CircularCulvertInputs = ({
       <div className="flex gap-3 pt-4">
         <Button onClick={onCalculate} className="flex-1">
           <Calculator className="w-4 h-4 mr-2" />
-          Calculate
+          {t('calculator.calculate')}
         </Button>
         <Button variant="outline" onClick={onReset}>
           <RotateCcw className="w-4 h-4" />

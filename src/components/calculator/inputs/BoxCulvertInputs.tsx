@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Calculator, RotateCcw } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface BoxCulvertInputsProps {
   width: number;
@@ -23,11 +24,6 @@ interface BoxCulvertInputsProps {
   onReset: () => void;
 }
 
-const materials = [
-  { value: 'concrete', label: 'Concrete', n: 0.013 },
-  { value: 'pvc', label: 'PVC', n: 0.009 },
-];
-
 const BoxCulvertInputs = ({
   width,
   setWidth,
@@ -46,12 +42,18 @@ const BoxCulvertInputs = ({
   onCalculate,
   onReset
 }: BoxCulvertInputsProps) => {
+  const { t } = useTranslation();
+
+  const materials = [
+    { value: 'concrete', labelKey: 'calculator.concrete', n: 0.013 },
+    { value: 'pvc', labelKey: 'calculator.pvc', n: 0.009 },
+  ];
 
   return (
     <div className="space-y-5">
       {/* Width */}
       <div className="space-y-2">
-        <Label htmlFor="width">Width (mm)</Label>
+        <Label htmlFor="width">{t('calculator.width')}</Label>
         <Input
           id="width"
           type="number"
@@ -64,7 +66,7 @@ const BoxCulvertInputs = ({
 
       {/* Height */}
       <div className="space-y-2">
-        <Label htmlFor="height">Height (mm)</Label>
+        <Label htmlFor="height">{t('calculator.height')}</Label>
         <Input
           id="height"
           type="number"
@@ -77,7 +79,7 @@ const BoxCulvertInputs = ({
 
       {/* Flow Height */}
       <div className="space-y-2">
-        <Label htmlFor="flowHeight">Flow Height (%)</Label>
+        <Label htmlFor="flowHeight">{t('calculator.flowHeight')}</Label>
         <Input
           id="flowHeight"
           type="number"
@@ -88,13 +90,13 @@ const BoxCulvertInputs = ({
           onChange={(e) => setFlowHeight(Number(e.target.value))}
         />
         <p className="text-xs text-muted-foreground">
-          Percentage of culvert height filled with water
+          {t('calculator.flowHeightBoxDesc')}
         </p>
       </div>
 
       {/* Slope */}
       <div className="space-y-2">
-        <Label htmlFor="slope">Slope (%)</Label>
+        <Label htmlFor="slope">{t('calculator.slope')}</Label>
         <Input
           id="slope"
           type="number"
@@ -110,7 +112,7 @@ const BoxCulvertInputs = ({
 
       {/* Rain Intensity */}
       <div className="space-y-2">
-        <Label htmlFor="rainIntensity">Rain Intensity (L/s/Ha)</Label>
+        <Label htmlFor="rainIntensity">{t('calculator.rainIntensity')}</Label>
         <Input
           id="rainIntensity"
           type="number"
@@ -123,7 +125,7 @@ const BoxCulvertInputs = ({
 
       {/* Calculation Area */}
       <div className="space-y-2">
-        <Label htmlFor="calculationArea">Calculation Area (Ha)</Label>
+        <Label htmlFor="calculationArea">{t('calculator.calculationArea')}</Label>
         <Input
           id="calculationArea"
           type="number"
@@ -136,7 +138,7 @@ const BoxCulvertInputs = ({
 
       {/* Material */}
       <div className="space-y-2">
-        <Label>Material</Label>
+        <Label>{t('calculator.material')}</Label>
         <Select value={material} onValueChange={setMaterial}>
           <SelectTrigger>
             <SelectValue placeholder="Select material" />
@@ -144,7 +146,7 @@ const BoxCulvertInputs = ({
           <SelectContent>
             {materials.map((m) => (
               <SelectItem key={m.value} value={m.value}>
-                {m.label} (n={m.n})
+                {t(m.labelKey)} (n={m.n})
               </SelectItem>
             ))}
           </SelectContent>
@@ -155,7 +157,7 @@ const BoxCulvertInputs = ({
       <div className="flex gap-3 pt-4">
         <Button onClick={onCalculate} className="flex-1">
           <Calculator className="w-4 h-4 mr-2" />
-          Calculate
+          {t('calculator.calculate')}
         </Button>
         <Button variant="outline" onClick={onReset}>
           <RotateCcw className="w-4 h-4" />

@@ -2,12 +2,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Droplets, ArrowLeft, User } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 const Auth = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const handleGoogleLogin = () => {
-    // TODO: Implement actual Google OAuth when Supabase is connected
     toast.success("Google login coming soon! Continuing as guest for now.");
     navigate("/calculator");
   };
@@ -31,14 +32,13 @@ const Auth = () => {
           </Link>
           
           <h1 className="text-4xl xl:text-5xl font-bold text-secondary-foreground mb-6 leading-tight">
-            Engineering-Grade
+            {t('auth.brandTitle')}
             <br />
-            Hydraulic Calculations
+            {t('auth.brandSubtitle')}
           </h1>
           
           <p className="text-secondary-foreground/70 text-lg max-w-md">
-            Design and verify stormwater and sanitary structures with precision. 
-            Trusted by civil engineers worldwide.
+            {t('auth.brandDesc')}
           </p>
         </div>
       </div>
@@ -50,7 +50,7 @@ const Auth = () => {
           className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-12"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span className="text-sm">Back to home</span>
+          <span className="text-sm">{t('auth.backToHome')}</span>
         </Link>
 
         <div className="max-w-sm mx-auto lg:mx-0 w-full">
@@ -62,10 +62,10 @@ const Auth = () => {
           </div>
 
           <h2 className="text-2xl font-bold text-foreground mb-2">
-            Welcome to FlowMaster
+            {t('auth.welcomeTitle')}
           </h2>
           <p className="text-muted-foreground mb-8">
-            Sign in to save projects and access your calculations from anywhere.
+            {t('auth.welcomeSubtitle')}
           </p>
 
           <Button 
@@ -90,7 +90,7 @@ const Auth = () => {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
               />
             </svg>
-            Continue with Google
+            {t('auth.continueWithGoogle')}
           </Button>
 
           <div className="relative mb-4">
@@ -98,7 +98,7 @@ const Auth = () => {
               <div className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Or</span>
+              <span className="bg-background px-2 text-muted-foreground">{t('auth.or')}</span>
             </div>
           </div>
 
@@ -108,11 +108,11 @@ const Auth = () => {
             onClick={handleGuestAccess}
           >
             <User className="w-4 h-4 mr-2" />
-            Continue as Guest
+            {t('auth.continueAsGuest')}
           </Button>
 
           <p className="text-center text-xs text-muted-foreground mt-6">
-            Guest users can calculate but cannot save projects or export reports.
+            {t('auth.guestNote')}
           </p>
         </div>
       </div>

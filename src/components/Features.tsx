@@ -6,51 +6,53 @@ import {
   Gauge, 
   Shield 
 } from "lucide-react";
-
-const features = [
-  {
-    icon: Calculator,
-    title: "Precise Calculations",
-    description: "Manning equation, Darcy-Weisbach, and Rational Method calculations with engineering precision."
-  },
-  {
-    icon: Layers,
-    title: "Multiple Structure Types",
-    description: "Pipes, open channels, culverts, and drainage systems — all supported in one platform."
-  },
-  {
-    icon: FileCheck,
-    title: "Automatic Verification",
-    description: "Instant pass/fail checks for velocity limits, capacity, self-cleansing, and freeboard."
-  },
-  {
-    icon: Gauge,
-    title: "Real-Time Results",
-    description: "Flow rate, velocity, depth, hydraulic radius, and headloss calculated instantly."
-  },
-  {
-    icon: Download,
-    title: "PDF Export",
-    description: "Generate professional calculation reports with all inputs, results, and conclusions."
-  },
-  {
-    icon: Shield,
-    title: "Engineering Standards",
-    description: "Built for professional engineers following industry-standard methodologies."
-  }
-];
+import { useTranslation } from "react-i18next";
 
 const Features = () => {
+  const { t } = useTranslation();
+
+  const features = [
+    {
+      icon: Calculator,
+      titleKey: "features.preciseCalculations",
+      descKey: "features.preciseCalculationsDesc"
+    },
+    {
+      icon: Layers,
+      titleKey: "features.multipleStructures",
+      descKey: "features.multipleStructuresDesc"
+    },
+    {
+      icon: FileCheck,
+      titleKey: "features.autoVerification",
+      descKey: "features.autoVerificationDesc"
+    },
+    {
+      icon: Gauge,
+      titleKey: "features.realTimeResults",
+      descKey: "features.realTimeResultsDesc"
+    },
+    {
+      icon: Download,
+      titleKey: "features.pdfExport",
+      descKey: "features.pdfExportDesc"
+    },
+    {
+      icon: Shield,
+      titleKey: "features.engineeringStandards",
+      descKey: "features.engineeringStandardsDesc"
+    }
+  ];
+
   return (
     <section id="features" className="py-20 bg-background">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Built for Engineers
+            {t('features.title')}
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Professional hydraulic calculations without the complexity. 
-            Clear inputs, precise outputs, trustworthy results.
+            {t('features.subtitle')}
           </p>
         </div>
         
@@ -64,10 +66,10 @@ const Features = () => {
                 <feature.icon className="w-6 h-6 text-primary" />
               </div>
               <h3 className="text-lg font-semibold text-foreground mb-2">
-                {feature.title}
+                {t(feature.titleKey)}
               </h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                {feature.description}
+                {t(feature.descKey)}
               </p>
             </div>
           ))}
