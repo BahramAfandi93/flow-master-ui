@@ -4,6 +4,7 @@ import { Droplets, ArrowLeft, Download, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import StructureSelector, { StructureType } from "@/components/calculator/StructureSelector";
 import CircularPipeInputs from "@/components/calculator/inputs/CircularPipeInputs";
+import CircularCulvertInputs from "@/components/calculator/inputs/CircularCulvertInputs";
 import BoxCulvertInputs from "@/components/calculator/inputs/BoxCulvertInputs";
 import TrapezoidalChannelInputs from "@/components/calculator/inputs/TrapezoidalChannelInputs";
 import RectangularChannelInputs from "@/components/calculator/inputs/RectangularChannelInputs";
@@ -35,10 +36,15 @@ const Calculator = () => {
   // Circular pipe/culvert inputs
   const [diameter, setDiameter] = useState<number>(300);
   const [length, setLength] = useState<number>(100);
-  const [slope, setSlope] = useState<number>(0.01);
+  const [slope, setSlope] = useState<number>(1);
   const [material, setMaterial] = useState<string>("concrete");
   const [manningN, setManningN] = useState<number>(0.013);
   const [designFlow, setDesignFlow] = useState<string>("");
+  
+  // Circular culvert specific inputs
+  const [flowHeight, setFlowHeight] = useState<number>(75);
+  const [rainIntensity, setRainIntensity] = useState<number>(150);
+  const [calculationArea, setCalculationArea] = useState<number>(1);
 
   // Box culvert inputs
   const [boxWidth, setBoxWidth] = useState<number>(1200);
@@ -135,10 +141,13 @@ const Calculator = () => {
   const handleReset = () => {
     setDiameter(300);
     setLength(100);
-    setSlope(0.01);
+    setSlope(1);
     setMaterial("concrete");
     setManningN(0.013);
     setDesignFlow("");
+    setFlowHeight(75);
+    setRainIntensity(150);
+    setCalculationArea(1);
     setBoxWidth(1200);
     setBoxHeight(900);
     setInletType("headwall");
@@ -167,7 +176,6 @@ const Calculator = () => {
 
     switch (structureType) {
       case 'circular_pipe':
-      case 'circular_culvert':
         return (
           <CircularPipeInputs
             diameter={diameter}
@@ -182,6 +190,25 @@ const Calculator = () => {
             setManningN={setManningN}
             designFlow={designFlow}
             setDesignFlow={setDesignFlow}
+            onCalculate={handleCalculate}
+            onReset={handleReset}
+          />
+        );
+      case 'circular_culvert':
+        return (
+          <CircularCulvertInputs
+            diameter={diameter}
+            setDiameter={setDiameter}
+            flowHeight={flowHeight}
+            setFlowHeight={setFlowHeight}
+            slope={slope}
+            setSlope={setSlope}
+            rainIntensity={rainIntensity}
+            setRainIntensity={setRainIntensity}
+            calculationArea={calculationArea}
+            setCalculationArea={setCalculationArea}
+            material={material}
+            setMaterial={setMaterial}
             onCalculate={handleCalculate}
             onReset={handleReset}
           />
