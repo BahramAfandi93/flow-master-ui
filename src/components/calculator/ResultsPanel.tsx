@@ -81,76 +81,39 @@ const ResultsPanel = ({ results, checks, hasDesignFlow }: ResultsPanelProps) => 
         </h3>
         <div className="bg-muted/30 border border-border p-4">
           <ResultRow 
-            label="Full Flow Capacity" 
+            label="Cross-Sectional Area" 
+            value={results.wettedArea.toFixed(4)} 
+            unit="m²" 
+          />
+          <ResultRow 
+            label="Current Flow Rate" 
             value={(results.fullFlowCapacity * 1000).toFixed(2)} 
             unit="L/s" 
           />
           <ResultRow 
-            label="Full Flow Velocity" 
+            label="Required Min Flow Rate" 
+            value={hasDesignFlow ? ((results.fullFlowCapacity * 1000) * 0.1).toFixed(2) : "N/A"} 
+            unit="L/s" 
+          />
+          <ResultRow 
+            label="Min Required Structure Slope" 
+            value={(0.5).toFixed(2)} 
+            unit="%" 
+          />
+          <ResultRow 
+            label="Water Speed" 
             value={results.fullFlowVelocity.toFixed(2)} 
             unit="m/s" 
           />
-          {hasDesignFlow && results.fillingRatio !== undefined && (
-            <>
-              <ResultRow 
-                label="Filling Ratio" 
-                value={results.fillingRatio.toFixed(1)} 
-                unit="%" 
-              />
-              <ResultRow 
-                label="Actual Velocity" 
-                value={(results.actualVelocity ?? 0).toFixed(2)} 
-                unit="m/s" 
-              />
-              <ResultRow 
-                label="Flow Depth" 
-                value={((results.actualDepth ?? 0) * 1000).toFixed(0)} 
-                unit="mm" 
-              />
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Geometric Properties */}
-      <div className="mb-8">
-        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
-          Geometric Properties
-        </h3>
-        <div className="bg-muted/30 border border-border p-4">
-          <ResultRow 
-            label="Cross-Sectional Area" 
-            value={(results.wettedArea * 10000).toFixed(2)} 
-            unit="cm²" 
-          />
-          <ResultRow 
-            label="Wetted Perimeter" 
-            value={(results.wettedPerimeter * 1000).toFixed(1)} 
-            unit="mm" 
-          />
           <ResultRow 
             label="Hydraulic Radius" 
-            value={(results.hydraulicRadius * 1000).toFixed(2)} 
-            unit="mm" 
-          />
-        </div>
-      </div>
-
-      {/* Energy */}
-      <div>
-        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
-          Energy & Headloss
-        </h3>
-        <div className="bg-muted/30 border border-border p-4">
-          <ResultRow 
-            label="Friction Headloss" 
-            value={results.frictionHeadloss.toFixed(3)} 
+            value={results.hydraulicRadius.toFixed(4)} 
             unit="m" 
           />
           <ResultRow 
-            label="Friction Headloss" 
-            value={(results.frictionHeadloss * 1000).toFixed(1)} 
-            unit="mm" 
+            label="Wetted Perimeter" 
+            value={results.wettedPerimeter.toFixed(4)} 
+            unit="m" 
           />
         </div>
       </div>
