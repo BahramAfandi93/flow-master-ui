@@ -70,20 +70,6 @@ const ResultsPanel = ({ results, checks }: ResultsPanelProps) => {
     <div className="bg-card border border-border p-6 h-full overflow-auto">
       <h2 className="text-lg font-semibold text-foreground mb-6">Calculation Results</h2>
       
-      {/* Design Checks */}
-      {checks && (
-        <div className="mb-8">
-          <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
-            Design Verification
-          </h3>
-          <div className="space-y-2">
-            <StatusBadge result={checks.velocityCheck} />
-            <StatusBadge result={checks.capacityCheck} />
-            <StatusBadge result={checks.selfCleansingCheck} />
-          </div>
-        </div>
-      )}
-
       {/* Hydraulic Parameters */}
       <div className="mb-8">
         <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
@@ -136,6 +122,20 @@ const ResultsPanel = ({ results, checks }: ResultsPanelProps) => {
           />
         </div>
       </div>
+
+      {/* Design Checks */}
+      {checks && (
+        <div className="mb-8">
+          <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
+            Design Verification
+          </h3>
+          <div className="space-y-2">
+            <StatusBadge result={checks.velocityCheck} />
+            <StatusBadge result={checks.capacityCheck} />
+            <StatusBadge result={checks.selfCleansingCheck} />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
