@@ -1,10 +1,20 @@
 import { CheckCircle, XCircle, AlertTriangle, Info } from "lucide-react";
-import { PipeResults, DesignChecks, ValidationResult } from "@/lib/hydraulics";
+import { DesignChecks, ValidationResult } from "@/lib/hydraulics";
+
+// Backend API response structure
+export interface HydraulicApiResponse {
+  crossSectionalArea: number;      // m²
+  currentFlowRate: number;         // L/s
+  requiredMinFlowRate: number;     // L/s
+  minRequiredSlope: number;        // %
+  waterSpeed: number;              // m/s
+  hydraulicRadius: number;         // m
+  wettedPerimeter: number;         // m
+}
 
 interface ResultsPanelProps {
-  results: PipeResults | null;
+  results: HydraulicApiResponse | null;
   checks: DesignChecks | null;
-  hasDesignFlow: boolean;
 }
 
 const StatusIcon = ({ result }: { result: ValidationResult }) => {
@@ -43,7 +53,7 @@ const ResultRow = ({ label, value, unit }: { label: string; value: string | numb
   </div>
 );
 
-const ResultsPanel = ({ results, checks, hasDesignFlow }: ResultsPanelProps) => {
+const ResultsPanel = ({ results, checks }: ResultsPanelProps) => {
   if (!results) {
     return (
       <div className="bg-card border border-border p-6 h-full flex flex-col items-center justify-center text-center">
@@ -74,7 +84,7 @@ const ResultsPanel = ({ results, checks, hasDesignFlow }: ResultsPanelProps) => 
         </div>
       )}
 
-      {/* Hydraulic Results */}
+      {/* Hydraulic Parameters */}
       <div className="mb-8">
         <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
           Hydraulic Parameters
@@ -82,17 +92,17 @@ const ResultsPanel = ({ results, checks, hasDesignFlow }: ResultsPanelProps) => 
         <div className="bg-muted/30 border border-border p-4">
           <ResultRow 
             label="Cross-Sectional Area" 
-            value={results.wettedArea.toFixed(4)} 
+            value={results.crossSectionalArea.toFixed(4)} 
             unit="m²" 
           />
           <ResultRow 
             label="Min Required Structure Slope" 
-            value={(0.5).toFixed(2)} 
+            value={results.minRequiredSlope.toFixed(2)} 
             unit="%" 
           />
           <ResultRow 
             label="Water Speed" 
-            value={results.fullFlowVelocity.toFixed(2)} 
+            value={results.waterSpeed.toFixed(2)} 
             unit="m/s" 
           />
           <ResultRow 
@@ -116,12 +126,12 @@ const ResultsPanel = ({ results, checks, hasDesignFlow }: ResultsPanelProps) => 
         <div className="bg-muted/30 border border-border p-4">
           <ResultRow 
             label="Current Flow Rate" 
-            value={(results.fullFlowCapacity * 1000).toFixed(2)} 
+            value={results.currentFlowRate.toFixed(2)} 
             unit="L/s" 
           />
           <ResultRow 
             label="Required Min Flow Rate" 
-            value={hasDesignFlow ? ((results.fullFlowCapacity * 1000) * 0.1).toFixed(2) : "N/A"} 
+            value={results.requiredMinFlowRate.toFixed(2)} 
             unit="L/s" 
           />
         </div>

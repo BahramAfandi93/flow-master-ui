@@ -10,12 +10,11 @@ import BoxCulvertInputs from "@/components/calculator/inputs/BoxCulvertInputs";
 import TrapezoidalChannelInputs from "@/components/calculator/inputs/TrapezoidalChannelInputs";
 import RectangularChannelInputs from "@/components/calculator/inputs/RectangularChannelInputs";
 import TriangularChannelInputs from "@/components/calculator/inputs/TriangularChannelInputs";
-import ResultsPanel from "@/components/calculator/ResultsPanel";
+import ResultsPanel, { HydraulicApiResponse } from "@/components/calculator/ResultsPanel";
 import { 
   calculatePipeFullFlow, 
   calculatePartialFlow, 
   performDesignChecks,
-  PipeResults, 
   DesignChecks 
 } from "@/lib/hydraulics";
 import { toast } from "sonner";
@@ -60,7 +59,7 @@ const Calculator = () => {
   const [channelLength, setChannelLength] = useState<number>(100);
 
   // Results state
-  const [results, setResults] = useState<PipeResults | null>(null);
+  const [results, setResults] = useState<HydraulicApiResponse | null>(null);
   const [checks, setChecks] = useState<DesignChecks | null>(null);
 
   const handleCalculate = () => {
@@ -124,7 +123,18 @@ const Calculator = () => {
 
     const designChecks = performDesignChecks(finalResults, flowValue > 0 ? flowValue : undefined);
 
-    setResults(finalResults);
+    // Map to API response format (simulating backend response)
+    const apiResponse: HydraulicApiResponse = {
+      crossSectionalArea: finalResults.wettedArea,
+      currentFlowRate: finalResults.fullFlowCapacity * 1000, // Convert to L/s
+      requiredMinFlowRate: finalResults.fullFlowCapacity * 1000 * 0.1, // 10% of full capacity
+      minRequiredSlope: 0.5, // Placeholder - would come from backend
+      waterSpeed: finalResults.fullFlowVelocity,
+      hydraulicRadius: finalResults.hydraulicRadius,
+      wettedPerimeter: finalResults.wettedPerimeter
+    };
+
+    setResults(apiResponse);
     setChecks(designChecks);
 
     const passedAll = designChecks.velocityCheck.passed && 
@@ -378,7 +388,6 @@ const Calculator = () => {
               <ResultsPanel
                 results={results}
                 checks={checks}
-                hasDesignFlow={!!designFlow}
               />
             </div>
           </>
