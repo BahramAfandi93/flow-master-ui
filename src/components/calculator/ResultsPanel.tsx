@@ -121,6 +121,15 @@ const ResultsPanel = ({ results, checks }: ResultsPanelProps) => {
             unit="L/s" 
           />
         </div>
+        <div className={`mt-3 p-3 border text-center font-semibold ${
+          results.currentFlowRate > results.requiredMinFlowRate 
+            ? 'bg-success/10 border-success/30 text-success' 
+            : 'bg-destructive/10 border-destructive/30 text-destructive'
+        }`}>
+          {results.currentFlowRate > results.requiredMinFlowRate 
+            ? 'FLOW IS SATISFIED' 
+            : 'FLOW FAILED'}
+        </div>
       </div>
 
       {/* Design Checks */}
