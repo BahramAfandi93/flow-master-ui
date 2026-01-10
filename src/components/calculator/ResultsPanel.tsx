@@ -86,16 +86,6 @@ const ResultsPanel = ({ results, checks, hasDesignFlow }: ResultsPanelProps) => 
             unit="m²" 
           />
           <ResultRow 
-            label="Current Flow Rate" 
-            value={(results.fullFlowCapacity * 1000).toFixed(2)} 
-            unit="L/s" 
-          />
-          <ResultRow 
-            label="Required Min Flow Rate" 
-            value={hasDesignFlow ? ((results.fullFlowCapacity * 1000) * 0.1).toFixed(2) : "N/A"} 
-            unit="L/s" 
-          />
-          <ResultRow 
             label="Min Required Structure Slope" 
             value={(0.5).toFixed(2)} 
             unit="%" 
@@ -114,6 +104,25 @@ const ResultsPanel = ({ results, checks, hasDesignFlow }: ResultsPanelProps) => 
             label="Wetted Perimeter" 
             value={results.wettedPerimeter.toFixed(4)} 
             unit="m" 
+          />
+        </div>
+      </div>
+
+      {/* Flow Rate Results */}
+      <div className="mb-8">
+        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
+          Flow Rate Results
+        </h3>
+        <div className="bg-muted/30 border border-border p-4">
+          <ResultRow 
+            label="Current Flow Rate" 
+            value={(results.fullFlowCapacity * 1000).toFixed(2)} 
+            unit="L/s" 
+          />
+          <ResultRow 
+            label="Required Min Flow Rate" 
+            value={hasDesignFlow ? ((results.fullFlowCapacity * 1000) * 0.1).toFixed(2) : "N/A"} 
+            unit="L/s" 
           />
         </div>
       </div>
