@@ -11,10 +11,6 @@ import TrapezoidalChannelInputs from "@/components/calculator/inputs/Trapezoidal
 import RectangularChannelInputs from "@/components/calculator/inputs/RectangularChannelInputs";
 import TriangularChannelInputs from "@/components/calculator/inputs/TriangularChannelInputs";
 import ResultsPanel, { HydraulicApiResponse } from "@/components/calculator/ResultsPanel";
-import { 
-  performDesignChecks,
-  DesignChecks 
-} from "@/lib/hydraulics";
 import {
   calculateStructure,
   mapStructureTypeToShape,
@@ -63,7 +59,6 @@ const Calculator = () => {
 
   // Results state
   const [results, setResults] = useState<HydraulicApiResponse | null>(null);
-  const [checks, setChecks] = useState<DesignChecks | null>(null);
   const [isCalculating, setIsCalculating] = useState<boolean>(false);
 
   const handleCalculate = async () => {
@@ -87,12 +82,6 @@ const Calculator = () => {
         rainIntensity: rainIntensity,
         calculationArea: calculationArea,
         material: material,
-        // Channel-specific fields
-        bottomWidth: structureType === 'trapezoidal_channel' ? bottomWidth : null,
-        sideSlope: ['trapezoidal_channel', 'triangular_channel'].includes(structureType) ? sideSlope : null,
-        depth: ['rectangular_channel', 'trapezoidal_channel', 'triangular_channel'].includes(structureType) ? channelDepth : null,
-        channelLength: ['rectangular_channel', 'trapezoidal_channel', 'triangular_channel'].includes(structureType) ? channelLength : null,
-        manningN: manningN,
       };
 
       // Call the API
@@ -100,29 +89,11 @@ const Calculator = () => {
 
       setResults(apiResponse);
 
-      // Perform design checks based on API response
-      const mockResultsForChecks = {
-        fullFlowCapacity: apiResponse.currentFlowRate / 1000, // Convert L/s to m³/s
-        fullFlowVelocity: apiResponse.waterSpeed,
-        wettedArea: apiResponse.crossSectionalArea,
-        wettedPerimeter: apiResponse.wettedPerimeter,
-        hydraulicRadius: apiResponse.hydraulicRadius,
-        frictionHeadloss: 0, // Not provided by API
-      };
-
-      const flowValue = designFlow ? parseFloat(designFlow) / 1000 : 0;
-      const designChecks = performDesignChecks(mockResultsForChecks, flowValue > 0 ? flowValue : undefined);
-
-      setChecks(designChecks);
-
-      const passedAll = designChecks.velocityCheck.passed &&
-                        designChecks.capacityCheck.passed &&
-                        designChecks.selfCleansingCheck.passed;
-
-      if (passedAll) {
-        toast.success("All design checks passed!");
+      // Show toast based on API result
+      if (apiResponse.result === 'FLOW_IS_SATISFIED') {
+        toast.success("Flow calculation successful! All checks passed.");
       } else {
-        toast.warning("Some design checks require attention.");
+        toast.warning("Flow calculation complete. Some checks require attention.");
       }
     } catch (error) {
       console.error('Calculation error:', error);
@@ -151,14 +122,12 @@ const Calculator = () => {
     setSideSlope(2);
     setChannelLength(100);
     setResults(null);
-    setChecks(null);
     toast.info("Inputs reset to defaults.");
   };
 
   const handleBackToSelection = () => {
     setStructureType(null);
     setResults(null);
-    setChecks(null);
   };
 
   const handleExport = () => {
@@ -371,7 +340,6 @@ const Calculator = () => {
               {/* Results Panel */}
               <ResultsPanel
                 results={results}
-                checks={checks}
               />
             </div>
           </>

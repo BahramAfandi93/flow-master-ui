@@ -1,44 +1,41 @@
-import { CheckCircle, XCircle, AlertTriangle, Info } from "lucide-react";
-import { DesignChecks, ValidationResult } from "@/lib/hydraulics";
+import { CheckCircle, XCircle, Info } from "lucide-react";
 
-// Backend API response structure
+// Backend API response structure - matches actual API response
 export interface HydraulicApiResponse {
+  isSlopeValid: boolean;
+  isFillingRatioValid: boolean;
+  isSelfCleansingValid: boolean;
   crossSectionalArea: number;      // m²
-  currentFlowRate: number;         // L/s
-  requiredMinFlowRate: number;     // L/s
-  minRequiredSlope: number;        // %
   waterSpeed: number;              // m/s
   hydraulicRadius: number;         // m
   wettedPerimeter: number;         // m
+  currentFlowRate: number;         // L/s
+  requiredFlowRate: number;        // L/s
+  result: 'FLOW_IS_SATISFIED' | 'FLOW_FAILED';
 }
 
 interface ResultsPanelProps {
   results: HydraulicApiResponse | null;
-  checks: DesignChecks | null;
 }
 
-const StatusIcon = ({ result }: { result: ValidationResult }) => {
-  if (result.type === 'success') {
+const StatusIcon = ({ passed }: { passed: boolean }) => {
+  if (passed) {
     return <CheckCircle className="w-4 h-4 text-success" />;
-  } else if (result.type === 'error') {
-    return <XCircle className="w-4 h-4 text-destructive" />;
   } else {
-    return <AlertTriangle className="w-4 h-4 text-warning" />;
+    return <XCircle className="w-4 h-4 text-destructive" />;
   }
 };
 
-const StatusBadge = ({ result }: { result: ValidationResult }) => {
+const StatusBadge = ({ label, passed }: { label: string; passed: boolean }) => {
   const baseClasses = "flex items-center gap-2 p-3 border";
-  const typeClasses = {
-    success: "bg-success/10 border-success/30",
-    warning: "bg-warning/10 border-warning/30",
-    error: "bg-destructive/10 border-destructive/30"
-  };
+  const typeClasses = passed
+    ? "bg-success/10 border-success/30"
+    : "bg-destructive/10 border-destructive/30";
 
   return (
-    <div className={`${baseClasses} ${typeClasses[result.type]}`}>
-      <StatusIcon result={result} />
-      <span className="text-sm text-foreground">{result.message}</span>
+    <div className={`${baseClasses} ${typeClasses}`}>
+      <StatusIcon passed={passed} />
+      <span className="text-sm text-foreground">{label}: {passed ? 'Valid' : 'Invalid'}</span>
     </div>
   );
 };
@@ -53,7 +50,7 @@ const ResultRow = ({ label, value, unit }: { label: string; value: string | numb
   </div>
 );
 
-const ResultsPanel = ({ results, checks }: ResultsPanelProps) => {
+const ResultsPanel = ({ results }: ResultsPanelProps) => {
   if (!results) {
     return (
       <div className="bg-card border border-border p-6 h-full flex flex-col items-center justify-center text-center">
@@ -81,12 +78,7 @@ const ResultsPanel = ({ results, checks }: ResultsPanelProps) => {
             value={results.crossSectionalArea.toFixed(4)} 
             unit="m²" 
           />
-          <ResultRow 
-            label="Min Required Structure Slope" 
-            value={results.minRequiredSlope.toFixed(2)} 
-            unit="%" 
-          />
-          <ResultRow 
+          <ResultRow
             label="Water Speed" 
             value={results.waterSpeed.toFixed(2)} 
             unit="m/s" 
@@ -116,35 +108,33 @@ const ResultsPanel = ({ results, checks }: ResultsPanelProps) => {
             unit="L/s" 
           />
           <ResultRow 
-            label="Required Min Flow Rate" 
-            value={results.requiredMinFlowRate.toFixed(2)} 
-            unit="L/s" 
+            label="Required Flow Rate"
+            value={results.requiredFlowRate.toFixed(2)}
+            unit="L/s"
           />
         </div>
         <div className={`mt-3 p-3 border text-center font-semibold ${
-          results.currentFlowRate > results.requiredMinFlowRate 
+          results.result === 'FLOW_IS_SATISFIED'
             ? 'bg-success/10 border-success/30 text-success' 
             : 'bg-destructive/10 border-destructive/30 text-destructive'
         }`}>
-          {results.currentFlowRate > results.requiredMinFlowRate 
-            ? 'FLOW IS SATISFIED' 
+          {results.result === 'FLOW_IS_SATISFIED'
+            ? 'FLOW IS SATISFIED'
             : 'FLOW FAILED'}
         </div>
       </div>
 
       {/* Design Checks */}
-      {checks && (
-        <div className="mb-8">
-          <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
-            Design Verification
-          </h3>
-          <div className="space-y-2">
-            <StatusBadge result={checks.velocityCheck} />
-            <StatusBadge result={checks.capacityCheck} />
-            <StatusBadge result={checks.selfCleansingCheck} />
-          </div>
+      <div className="mb-8">
+        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
+          Design Verification
+        </h3>
+        <div className="space-y-2">
+          <StatusBadge label="Slope" passed={results.isSlopeValid} />
+          <StatusBadge label="Filling Ratio" passed={results.isFillingRatioValid} />
+          <StatusBadge label="Self-Cleansing" passed={results.isSelfCleansingValid} />
         </div>
-      )}
+      </div>
     </div>
   );
 };
