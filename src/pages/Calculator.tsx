@@ -12,11 +12,14 @@ import RectangularChannelInputs from "@/components/calculator/inputs/Rectangular
 import TriangularChannelInputs from "@/components/calculator/inputs/TriangularChannelInputs";
 import ResultsPanel, { HydraulicApiResponse } from "@/components/calculator/ResultsPanel";
 import { 
-  calculatePipeFullFlow, 
-  calculatePartialFlow, 
   performDesignChecks,
   DesignChecks 
 } from "@/lib/hydraulics";
+import {
+  calculateStructure,
+  mapStructureTypeToShape,
+  CalculateStructureRequest
+} from "@/lib/api";
 import { toast } from "sonner";
 
 const structureLabelKeys: Record<StructureType, string> = {
@@ -61,90 +64,71 @@ const Calculator = () => {
   // Results state
   const [results, setResults] = useState<HydraulicApiResponse | null>(null);
   const [checks, setChecks] = useState<DesignChecks | null>(null);
+  const [isCalculating, setIsCalculating] = useState<boolean>(false);
 
-  const handleCalculate = () => {
+  const handleCalculate = async () => {
     if (!structureType) return;
 
-    let diameterM: number;
-    let calculationLength: number;
+    setIsCalculating(true);
 
-    // Determine dimensions based on structure type
-    switch (structureType) {
-      case 'circular_culvert':
-        diameterM = diameter / 1000;
-        calculationLength = length;
-        break;
-      case 'box_culvert':
-        // Hydraulic diameter for box: 4A/P = 4*w*h / (2w + 2h) = 2*w*h / (w+h)
-        const wM = boxWidth / 1000;
-        const hM = boxHeight / 1000;
-        diameterM = (2 * wM * hM) / (wM + hM);
-        calculationLength = length;
-        break;
-      case 'rectangular_channel':
-        // Hydraulic radius for rectangular: A/P = b*y / (b + 2y)
-        const rArea = channelWidth * channelDepth;
-        const rPerimeter = channelWidth + 2 * channelDepth;
-        diameterM = (4 * rArea) / rPerimeter;
-        calculationLength = channelLength;
-        break;
-      case 'trapezoidal_channel':
-        // A = (b + z*y) * y, P = b + 2*y*sqrt(1+z²)
-        const tArea = (bottomWidth + sideSlope * channelDepth) * channelDepth;
-        const tPerimeter = bottomWidth + 2 * channelDepth * Math.sqrt(1 + sideSlope * sideSlope);
-        diameterM = (4 * tArea) / tPerimeter;
-        calculationLength = channelLength;
-        break;
-      case 'triangular_channel':
-        // A = z*y², P = 2*y*sqrt(1+z²)
-        const triArea = sideSlope * channelDepth * channelDepth;
-        const triPerimeter = 2 * channelDepth * Math.sqrt(1 + sideSlope * sideSlope);
-        diameterM = (4 * triArea) / triPerimeter;
-        calculationLength = channelLength;
-        break;
-      default:
-        return;
-    }
-    
-    // Calculate full flow using equivalent hydraulic diameter
-    const fullFlowResults = calculatePipeFullFlow({
-      diameter: diameterM,
-      length: calculationLength,
-      slope,
-      manningN
-    });
+    try {
+      // Build the request payload based on structure type
+      const request: CalculateStructureRequest = {
+        structureShape: mapStructureTypeToShape(structureType),
+        diameter: structureType === 'circular_culvert' ? diameter : null,
+        width: ['box_culvert', 'rectangular_channel'].includes(structureType)
+          ? (structureType === 'box_culvert' ? boxWidth : channelWidth * 1000)
+          : null,
+        height: ['box_culvert', 'rectangular_channel'].includes(structureType)
+          ? (structureType === 'box_culvert' ? boxHeight : channelDepth * 1000)
+          : null,
+        flowHeightPercent: flowHeight,
+        slopePercent: slope,
+        rainIntensity: rainIntensity,
+        calculationArea: calculationArea,
+        material: material,
+        // Channel-specific fields
+        bottomWidth: structureType === 'trapezoidal_channel' ? bottomWidth : null,
+        sideSlope: ['trapezoidal_channel', 'triangular_channel'].includes(structureType) ? sideSlope : null,
+        depth: ['rectangular_channel', 'trapezoidal_channel', 'triangular_channel'].includes(structureType) ? channelDepth : null,
+        channelLength: ['rectangular_channel', 'trapezoidal_channel', 'triangular_channel'].includes(structureType) ? channelLength : null,
+        manningN: manningN,
+      };
 
-    let finalResults = fullFlowResults;
-    const flowValue = designFlow ? parseFloat(designFlow) / 1000 : 0;
+      // Call the API
+      const apiResponse = await calculateStructure(request);
 
-    if (flowValue > 0) {
-      finalResults = calculatePartialFlow(fullFlowResults, flowValue, diameterM, manningN, slope);
-    }
+      setResults(apiResponse);
 
-    const designChecks = performDesignChecks(finalResults, flowValue > 0 ? flowValue : undefined);
+      // Perform design checks based on API response
+      const mockResultsForChecks = {
+        fullFlowCapacity: apiResponse.currentFlowRate / 1000, // Convert L/s to m³/s
+        fullFlowVelocity: apiResponse.waterSpeed,
+        wettedArea: apiResponse.crossSectionalArea,
+        wettedPerimeter: apiResponse.wettedPerimeter,
+        hydraulicRadius: apiResponse.hydraulicRadius,
+        frictionHeadloss: 0, // Not provided by API
+      };
 
-    // Map to API response format (simulating backend response)
-    const apiResponse: HydraulicApiResponse = {
-      crossSectionalArea: finalResults.wettedArea,
-      currentFlowRate: finalResults.fullFlowCapacity * 1000, // Convert to L/s
-      requiredMinFlowRate: finalResults.fullFlowCapacity * 1000 * 0.1, // 10% of full capacity
-      minRequiredSlope: 0.5, // Placeholder - would come from backend
-      waterSpeed: finalResults.fullFlowVelocity,
-      hydraulicRadius: finalResults.hydraulicRadius,
-      wettedPerimeter: finalResults.wettedPerimeter
-    };
+      const flowValue = designFlow ? parseFloat(designFlow) / 1000 : 0;
+      const designChecks = performDesignChecks(mockResultsForChecks, flowValue > 0 ? flowValue : undefined);
 
-    setResults(apiResponse);
-    setChecks(designChecks);
+      setChecks(designChecks);
 
-    const passedAll = designChecks.velocityCheck.passed && 
-                      designChecks.capacityCheck.passed && 
-                      designChecks.selfCleansingCheck.passed;
-    
-    if (passedAll) {
-      toast.success("All design checks passed!");
-    } else {
-      toast.warning("Some design checks require attention.");
+      const passedAll = designChecks.velocityCheck.passed &&
+                        designChecks.capacityCheck.passed &&
+                        designChecks.selfCleansingCheck.passed;
+
+      if (passedAll) {
+        toast.success("All design checks passed!");
+      } else {
+        toast.warning("Some design checks require attention.");
+      }
+    } catch (error) {
+      console.error('Calculation error:', error);
+      toast.error(error instanceof Error ? error.message : "Failed to calculate. Please try again.");
+    } finally {
+      setIsCalculating(false);
     }
   };
 
