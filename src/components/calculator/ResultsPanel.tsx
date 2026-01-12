@@ -1,11 +1,13 @@
-import {CheckCircle, XCircle, Info} from "lucide-react";
+import {CheckCircle, XCircle, Info, Download} from "lucide-react";
 import {CalculateStructureResponse} from "@/lib/api";
+import {Button} from "@/components/ui/button";
 
 // Re-export for backward compatibility with other imports
 export type HydraulicApiResponse = CalculateStructureResponse;
 
 interface ResultsPanelProps {
     results: CalculateStructureResponse | null;
+    onExport: () => void;
 }
 
 const StatusIcon = ({passed}: { passed: boolean }) => {
@@ -40,7 +42,7 @@ const ResultRow = ({label, value, unit}: { label: string; value: string | number
     </div>
 );
 
-const ResultsPanel = ({results}: ResultsPanelProps) => {
+const ResultsPanel = ({results, onExport}: ResultsPanelProps) => {
     if (!results) {
         return (
             <div
@@ -126,6 +128,16 @@ const ResultsPanel = ({results}: ResultsPanelProps) => {
                     <StatusBadge label="Self-Cleansing" passed={results.isSelfCleansingValid}/>
                 </div>
             </div>
+
+            {/* Export PDF Button */}
+            <Button
+                variant="outline"
+                className="w-full"
+                onClick={onExport}
+            >
+                <Download className="w-4 h-4 mr-2"/>
+                Export PDF
+            </Button>
         </div>
     );
 };
