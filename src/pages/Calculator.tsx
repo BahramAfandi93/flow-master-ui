@@ -16,7 +16,7 @@ import {
     mapStructureTypeToShape,
     CalculateStructureRequest
 } from "@/lib/api";
-import {generatePdfReport, getMockResults} from "@/lib/pdfExport";
+import {generatePdfReport, InputParameters} from "@/lib/pdfExport";
 import {toast} from "sonner";
 
 const structureLabelKeys: Record<StructureType, string> = {
@@ -123,15 +123,53 @@ const Calculator = () => {
     };
 
     const handleExport = () => {
-        const exportResults = results || getMockResults();
-        const structureLabel = structureType 
-            ? t(structureLabelKeys[structureType]) 
-            : 'Circular Culvert';
+        if (!results || !structureType) {
+            toast.error("Please calculate results first before exporting.");
+            return;
+        }
+        
+        const structureLabel = t(structureLabelKeys[structureType]);
+        
+        // Build input parameters based on structure type
+        const inputParams: InputParameters = {
+            structureType: structureLabel,
+            material,
+            slope,
+            flowHeightPercent: flowHeight,
+            rainIntensity,
+            calculationArea,
+        };
+        
+        // Add structure-specific parameters
+        if (structureType === 'circular_culvert') {
+            inputParams.diameter = diameter;
+        } else if (structureType === 'box_culvert') {
+            inputParams.width = boxWidth;
+            inputParams.height = boxHeight;
+        } else if (structureType === 'rectangular_channel') {
+            inputParams.width = channelWidth * 1000;
+            inputParams.height = channelDepth * 1000;
+            inputParams.channelLength = channelLength;
+            inputParams.manningN = manningN;
+            inputParams.designFlow = designFlow;
+        } else if (structureType === 'trapezoidal_channel') {
+            inputParams.bottomWidth = bottomWidth;
+            inputParams.sideSlope = sideSlope;
+            inputParams.channelLength = channelLength;
+            inputParams.manningN = manningN;
+            inputParams.designFlow = designFlow;
+        } else if (structureType === 'triangular_channel') {
+            inputParams.sideSlope = sideSlope;
+            inputParams.channelLength = channelLength;
+            inputParams.manningN = manningN;
+            inputParams.designFlow = designFlow;
+        }
         
         try {
             generatePdfReport({
                 structureType: structureLabel,
-                results: exportResults,
+                results,
+                inputParams,
             });
             toast.success("PDF report generated successfully!");
         } catch (error) {
