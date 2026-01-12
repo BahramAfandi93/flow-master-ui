@@ -16,6 +16,7 @@ import {
     mapStructureTypeToShape,
     CalculateStructureRequest
 } from "@/lib/api";
+import {generatePdfReport, getMockResults} from "@/lib/pdfExport";
 import {toast} from "sonner";
 
 const structureLabelKeys: Record<StructureType, string> = {
@@ -122,7 +123,21 @@ const Calculator = () => {
     };
 
     const handleExport = () => {
-        toast.info("PDF export will be available with user authentication.");
+        const exportResults = results || getMockResults();
+        const structureLabel = structureType 
+            ? t(structureLabelKeys[structureType]) 
+            : 'Circular Culvert';
+        
+        try {
+            generatePdfReport({
+                structureType: structureLabel,
+                results: exportResults,
+            });
+            toast.success("PDF report generated successfully!");
+        } catch (error) {
+            console.error('PDF export error:', error);
+            toast.error("Failed to generate PDF report.");
+        }
     };
 
     const renderInputPanel = () => {
@@ -272,7 +287,6 @@ const Calculator = () => {
                             variant="outline"
                             size="sm"
                             onClick={handleExport}
-                            disabled={!results}
                         >
                             <Download className="w-4 h-4 mr-2"/>
                             {t('calculator.exportPdf')}
