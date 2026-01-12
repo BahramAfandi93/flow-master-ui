@@ -52,15 +52,15 @@ const Hero = () => {
           <div className="flex flex-wrap gap-4">
             <div className="flex items-center gap-2 text-primary-foreground/90">
               <Calculator className="w-4 h-4" />
-              <span className="text-sm">{t('features.manning')}</span>
+              <span className="text-sm">{t('hero.manning')}</span>
             </div>
             <div className="flex items-center gap-2 text-primary-foreground/90">
               <FileDown className="w-4 h-4" />
-              <span className="text-sm">{t('features.pdfReports')}</span>
+              <span className="text-sm">{t('hero.pdfReports')}</span>
             </div>
             <div className="flex items-center gap-2 text-primary-foreground/90">
               <CheckCircle className="w-4 h-4" />
-              <span className="text-sm">{t('features.passFailChecks')}</span>
+              <span className="text-sm">{t('hero.passFailChecks')}</span>
             </div>
           </div>
         </div>

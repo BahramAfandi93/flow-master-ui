@@ -20,7 +20,7 @@ const Header = () => {
 
                 <nav className="hidden md:flex items-center gap-8">
                     <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                        Home
+                        {t('nav.home')}
                     </Link>
                     <Link to="/calculator"
                           className="text-sm text-muted-foreground hover:text-foreground transition-colors">

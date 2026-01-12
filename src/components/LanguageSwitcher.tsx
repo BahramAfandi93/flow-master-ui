@@ -9,9 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Globe } from 'lucide-react';
 
 const languages = [
-  { code: 'en', name: 'English', flag: '🇬🇧' },
-  { code: 'az', name: 'Azərbaycan', flag: '🇦🇿' },
-  { code: 'ru', name: 'Русский', flag: '🇷🇺' },
+  { code: 'en', name: 'English', flag: 'EN' },
+  { code: 'az', name: 'Azərbaycan', flag: 'AZ' },
+  { code: 'ru', name: 'Русский', flag: 'RU' },
 ];
 
 const LanguageSwitcher = () => {
@@ -28,7 +28,7 @@ const LanguageSwitcher = () => {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm" className="gap-2">
           <Globe className="h-4 w-4" />
-          <span className="hidden sm:inline">{currentLanguage.flag} {currentLanguage.name}</span>
+          <span className="hidden sm:inline">{currentLanguage.flag}</span>
           <span className="sm:hidden">{currentLanguage.flag}</span>
         </Button>
       </DropdownMenuTrigger>
@@ -39,8 +39,7 @@ const LanguageSwitcher = () => {
             onClick={() => handleLanguageChange(lang.code)}
             className={i18n.language === lang.code ? 'bg-accent' : ''}
           >
-            <span className="mr-2">{lang.flag}</span>
-            {lang.name}
+            <span className="mr-2">{lang.name}</span>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

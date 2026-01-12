@@ -403,7 +403,7 @@ Translation files are organized by feature section:
 
 ```json
 {
-  "nav": { /* Navigation labels */ },
+  "önav": { /* Navigation labels */ },
   "hero": { /* Hero section content */ },
   "features": { /* Feature descriptions */ },
   "calculator": { /* Calculator UI labels */ },

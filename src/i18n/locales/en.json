@@ -12,7 +12,9 @@
     "titleHighlight": "Made Simple",
     "description": "Calculate and verify stormwater and sanitary hydraulic structures with precision. Pipes, culverts, channels — all in one professional tool.",
     "startCalculating": "Start Calculating",
-    "signInToSave": "Sign In to Save Projects"
+    "signInToSave": "Sign In to Save Projects",
+    "manning": "Manning equation",
+    "pdfReports": "Export PDF Report"
   },
   "features": {
     "title": "Built for Engineers",

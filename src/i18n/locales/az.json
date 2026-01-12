@@ -1,10 +1,10 @@
 {
   "nav": {
-    "features": "Xüsusiyyətlər",
+    "features": "İmkanlar",
     "calculator": "Kalkulyator",
     "about": "Haqqında",
     "signIn": "Daxil ol",
-    "home": "Ana Səhifə"
+    "home": "Əsas Səhifə"
   },
   "hero": {
     "badge": "Mühəndis Hesablamaları",
@@ -12,34 +12,36 @@
     "titleHighlight": "Sadələşdirilmiş",
     "description": "Yağış suyu və kanalizasiya hidravlik qurğularını dəqiqliklə hesablayın və yoxlayın. Borular, kanallar — hamısı bir alətdə.",
     "startCalculating": "Hesabata Başla",
-    "signInToSave": "Layihələri Yadda Saxlamaq üçün Daxil Ol"
+    "signInToSave": "Layihələri Yadda Saxlamaq üçün Daxil Ol",
+    "manning": "Manninq tənliyi",
+    "pdfReports": "PDF Hesabat"
   },
   "features": {
-    "title": "Mühəndislər üçün Qurulub",
-    "subtitle": "Mürəkkəblik olmadan peşəkar hidravlik hesablamalar. Aydın girişlər, dəqiq çıxışlar, etibarlı nəticələr.",
+    "title": "Mühəndislər üçün hazırlanıb",
+    "subtitle": "Sadələşdirilmiş peşəkar hidravlik hesablamalar. Etibarlı nəticələr.",
     "preciseCalculations": "Dəqiq Hesablamalar",
     "preciseCalculationsDesc": "Manning tənliyi, Darcy-Weisbach və Rasional Metod hesablamaları mühəndislik dəqiqliyi ilə.",
-    "multipleStructures": "Çoxsaylı Struktur Növləri",
-    "multipleStructuresDesc": "Borular, açıq kanallar, kulvertlər və drenaj sistemləri — hamısı bir platformada dəstəklənir.",
+    "multipleStructures": "Çoxsaylı Qurğu Növləri",
+    "multipleStructuresDesc": "Suötürücü borular, açıq kanallar və drenaj sistemləri — hamısı bir platformada dəstəklənir.",
     "autoVerification": "Avtomatik Yoxlama",
     "autoVerificationDesc": "Sürət limitləri, tutum, özünütəmizləmə və fribord üçün ani keçdi/kəsildi yoxlamaları.",
     "realTimeResults": "Real Vaxt Nəticələri",
     "realTimeResultsDesc": "Axın sürəti, sürət, dərinlik, hidravlik radius və baş itkisi dərhal hesablanır.",
-    "pdfExport": "PDF İxracı",
+    "pdfExport": "PDF Hesabat",
     "pdfExportDesc": "Bütün girişlər, nəticələr və nəticələrlə peşəkar hesabat hesabatları yaradın.",
     "engineeringStandards": "Mühəndislik Standartları",
     "engineeringStandardsDesc": "Sənaye standartı metodologiyalarına əməl edən peşəkar mühəndislər üçün qurulub."
   },
   "calculator": {
     "title": "Hidravlik Kalkulyator",
-    "subtitle": "Boru və kanallar üçün hidravlik hesabat aparın.",
-    "selectStructure": "Qurğunun növünü Seçin",
-    "selectStructureDesc": "Hesablamaq istədiyiniz hidravlik qurğunu seçin",
-    "circularCulvert": "Dairəvi Suötürücü Boru",
-    "circularCulvertDesc": "Dairəvi Suötürücü Boru",
-    "boxCulvert": "Dördbucaqlı Suötürücü Boru",
-    "boxCulvertDesc": "Dördbucaqlı Suötürücü Boru",
-    "rectangularChannel": "Düzbucaqlı Kanal",
+    "subtitle": "Boru və kanallar üçün hidravlik hesabat",
+    "selectStructure": "Qurğunun növünü seçin",
+    "selectStructureDesc": "Hesablanacaq hidravlik qurğunu seçin",
+    "circularCulvert": "Dairəvi suötürücü boru",
+    "circularCulvertDesc": "Dairəvi suötürücü boru",
+    "boxCulvert": "Düzbucaqlı suötürücü boru",
+    "boxCulvertDesc": "Düzbucaqlı suötürücü boru",
+    "rectangularChannel": "Düzbucaqlı kanal",
     "rectangularChannelDesc": "Düzbucaqlı Açıq Kanal - Tezliklə",
     "trapezoidalChannel": "Trapesoid Kanal",
     "trapezoidalChannelDesc": "Trapesoid Açıq Kanal - Tezliklə",
