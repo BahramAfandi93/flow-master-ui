@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {Link} from "react-router-dom";
-import {Droplets, ArrowLeft, Download, ChevronLeft} from "lucide-react";
+import {Droplets, ArrowLeft, ChevronLeft} from "lucide-react";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button";
 import StructureSelector, {StructureType} from "@/components/calculator/StructureSelector";
@@ -283,14 +283,6 @@ const Calculator = () => {
 
                     <div className="flex items-center gap-3">
                         <LanguageSwitcher/>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleExport}
-                        >
-                            <Download className="w-4 h-4 mr-2"/>
-                            {t('calculator.exportPdf')}
-                        </Button>
                         <Link to="/auth">
                             <Button size="sm">
                                 {t('nav.signIn')}
@@ -345,6 +337,7 @@ const Calculator = () => {
                             {/* Results Panel */}
                             <ResultsPanel
                                 results={results}
+                                onExport={handleExport}
                             />
                         </div>
                     </>
