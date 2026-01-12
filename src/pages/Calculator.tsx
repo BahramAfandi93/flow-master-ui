@@ -34,7 +34,6 @@ const Calculator = () => {
 
   // Circular pipe/culvert inputs
   const [diameter, setDiameter] = useState<number>(300);
-  const [length, setLength] = useState<number>(100);
   const [slope, setSlope] = useState<number>(1);
   const [material, setMaterial] = useState<string>("concrete");
   const [manningN, setManningN] = useState<number>(0.013);
@@ -48,7 +47,6 @@ const Calculator = () => {
   // Box culvert inputs
   const [boxWidth, setBoxWidth] = useState<number>(1200);
   const [boxHeight, setBoxHeight] = useState<number>(900);
-  const [inletType, setInletType] = useState<string>("headwall");
 
   // Channel inputs
   const [channelWidth, setChannelWidth] = useState<number>(2);
@@ -59,12 +57,9 @@ const Calculator = () => {
 
   // Results state
   const [results, setResults] = useState<HydraulicApiResponse | null>(null);
-  const [isCalculating, setIsCalculating] = useState<boolean>(false);
 
   const handleCalculate = async () => {
     if (!structureType) return;
-
-    setIsCalculating(true);
 
     try {
       // Build the request payload based on structure type
@@ -98,14 +93,11 @@ const Calculator = () => {
     } catch (error) {
       console.error('Calculation error:', error);
       toast.error(error instanceof Error ? error.message : "Failed to calculate. Please try again.");
-    } finally {
-      setIsCalculating(false);
     }
   };
 
   const handleReset = () => {
     setDiameter(300);
-    setLength(100);
     setSlope(1);
     setMaterial("concrete");
     setManningN(0.013);
@@ -115,7 +107,6 @@ const Calculator = () => {
     setCalculationArea(1);
     setBoxWidth(1200);
     setBoxHeight(900);
-    setInletType("headwall");
     setChannelWidth(2);
     setChannelDepth(1);
     setBottomWidth(1);

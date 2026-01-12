@@ -1,21 +1,11 @@
 import { CheckCircle, XCircle, Info } from "lucide-react";
+import { CalculateStructureResponse } from "@/lib/api";
 
-// Backend API response structure - matches actual API response
-export interface HydraulicApiResponse {
-  isSlopeValid: boolean;
-  isFillingRatioValid: boolean;
-  isSelfCleansingValid: boolean;
-  crossSectionalArea: number;      // m²
-  waterSpeed: number;              // m/s
-  hydraulicRadius: number;         // m
-  wettedPerimeter: number;         // m
-  currentFlowRate: number;         // L/s
-  requiredFlowRate: number;        // L/s
-  result: 'FLOW_IS_SATISFIED' | 'FLOW_FAILED';
-}
+// Re-export for backward compatibility with other imports
+export type HydraulicApiResponse = CalculateStructureResponse;
 
 interface ResultsPanelProps {
-  results: HydraulicApiResponse | null;
+  results: CalculateStructureResponse | null;
 }
 
 const StatusIcon = ({ passed }: { passed: boolean }) => {

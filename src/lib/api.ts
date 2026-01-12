@@ -55,8 +55,6 @@ export function mapStructureTypeToShape(structureType: string): StructureShape {
 export async function calculateStructure(
   request: CalculateStructureRequest
 ): Promise<CalculateStructureResponse> {
-  console.log('API Request:', JSON.stringify(request, null, 2));
-
   const response = await fetch(`${API_BASE_URL}/v1/flow-master/calculate/structure/culvert`, {
     method: 'POST',
     headers: {
@@ -67,20 +65,18 @@ export async function calculateStructure(
   });
 
   const responseText = await response.text();
-  console.log('API Response Status:', response.status);
-  console.log('API Response Body:', responseText);
 
   if (!response.ok && response.status !== 201) {
     throw new Error(`API Error: ${response.status} - ${responseText}`);
   }
 
   if (!responseText || responseText.trim() === '') {
-    throw new Error(`Structure type "${request.structureShape}" is not yet supported by the API. Please try BOX_CULVERT.`);
+    throw new Error(`Structure type "${request.structureShape}" is not yet supported by the API.`);
   }
 
   try {
     return JSON.parse(responseText);
-  } catch (e) {
+  } catch {
     throw new Error(`Failed to parse API response: ${responseText}`);
   }
 }
