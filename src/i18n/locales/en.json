@@ -14,7 +14,8 @@
     "startCalculating": "Start Calculating",
     "signInToSave": "Sign In to Save Projects",
     "manning": "Manning equation",
-    "pdfReports": "Export PDF Report"
+    "pdfReports": "Export PDF Report",
+    "passFailChecks": "Automatic Flow Pass/Fail Checks"
   },
   "features": {
     "title": "Built for Engineers",
