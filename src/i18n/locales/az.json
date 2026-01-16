@@ -2,6 +2,7 @@
   "nav": {
     "features": "İmkanlar",
     "calculator": "Kalkulyator",
+    "rainData": "Yağış Məlumatları",
     "about": "Haqqında",
     "signIn": "Daxil ol",
     "home": "Əsas Səhifə"
@@ -85,5 +86,19 @@
   "footer": {
     "tagline": "Mühəndislər üçün hazırlanmış hidravlik hesablamalar.",
     "copyright": "© {{year}} FlowMaster"
+  },
+  "rainData": {
+    "badge": "Referans Məlumatlar",
+    "title": "Yağış İntensivliyi Məlumatları",
+    "subtitle": "Müxtəlif ölkələr üçün rəsmi yağış intensivliyi məlumat mənbələrini tapın.",
+    "filterTitle": "Axtar",
+    "filterDesc": "Ölkə adına görə axtarın",
+    "searchPlaceholder": "Ölkə axtar...",
+    "externalResources": "Rəsmi Məlumat Mənbələri",
+    "visitWebsite": "Sayta Keç",
+    "infoTitle": "Yağış İntensivliyi Məlumatları Haqqında",
+    "infoText1": "Yağış intensivliyi dəyərləri tarixi meteoroloji məlumatlara əsaslanır və yağış suyu drenaj sistemlərinin layihələndirilməsində istifadə olunur.",
+    "infoText2": "Geri dönüş dövrü (məsələn, 5-illik, 10-illik) müəyyən intensivlikdə yağış hadisələri arasındakı orta vaxtı göstərir.",
+    "infoText3": "Kritik infrastruktur üçün daha yüksək geri dönüş dövrləri (15-20 il) tövsiyə olunur. Həmişə yerli qaydalarla yoxlayın."
   }
 }

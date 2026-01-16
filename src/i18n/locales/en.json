@@ -3,6 +3,7 @@
     "features": "Features",
     "calculator": "Calculator",
     "about": "About",
+    "rainData": "Rain Data",
     "signIn": "Sign In",
     "home": "Home"
   },
@@ -85,5 +86,19 @@
   "footer": {
     "tagline": "Engineering-grade hydraulic calculations for civil engineers.",
     "copyright": "© {{year}} FlowMaster"
+  },
+  "rainData": {
+    "badge": "Reference Data",
+    "title": "Rain Intensity Data",
+    "subtitle": "Find official rain intensity data sources for different countries.",
+    "filterTitle": "Search",
+    "filterDesc": "Search by country name",
+    "searchPlaceholder": "Search country...",
+    "externalResources": "Official Data Sources",
+    "visitWebsite": "Visit Website",
+    "infoTitle": "About Rain Intensity Data",
+    "infoText1": "Rain intensity values are based on historical meteorological data and are used for designing stormwater drainage systems.",
+    "infoText2": "The return period (e.g., 5-year, 10-year) indicates the average time between rainfall events of a given intensity.",
+    "infoText3": "For critical infrastructure, higher return periods (15-20 years) are recommended. Always verify with local regulations."
   }
 }
