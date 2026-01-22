@@ -25,9 +25,9 @@ const externalResources = [
     nameAz: "Türkiyə",
     nameRu: "Турция",
     url: "https://www.mgm.gov.tr",
-    description: "Turkish State Meteorological Service (MGM)",
-    descriptionAz: "Türkiyə Dövlət Meteorologiya Xidməti (MGM)",
-    descriptionRu: "Турецкая государственная метеорологическая служба (MGM)",
+    description: "Turkish State Meteorological Service (MGM)\n",
+    descriptionAz: "Türkiyə Dövlət Meteorologiya Xidməti (MGM)\n",
+    descriptionRu: "Турецкая государственная метеорологическая служба (MGM)\n",
   },
   {
     id: "russia",
