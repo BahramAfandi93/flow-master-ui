@@ -1,22 +1,25 @@
 import jsPDF from 'jspdf';
+import type { TFunction } from 'i18next';
+import type { StructureType } from '@/components/calculator/StructureSelector';
 import { CalculateStructureResponse } from './api';
+import regularFontUrl from '@/assets/fonts/LiberationSans-Regular.ttf';
+import boldFontUrl from '@/assets/fonts/LiberationSans-Bold.ttf';
 
 export interface InputParameters {
   // Common
-  structureType: string;
   material: string;
   slope: number;
   flowHeightPercent: number;
   rainIntensity: number;
   calculationArea: number;
-  
+
   // Circular culvert
   diameter?: number;
-  
+
   // Box culvert / rectangular
   width?: number;
   height?: number;
-  
+
   // Channel specific
   bottomWidth?: number;
   sideSlope?: number;
@@ -25,231 +28,232 @@ export interface InputParameters {
   designFlow?: string;
 }
 
-interface PdfExportData {
-  structureType: string;
+export interface PdfExportData {
+  structureType: StructureType;
   results: CalculateStructureResponse;
+  /** The inputs the results were calculated from, not whatever the form shows now. */
   inputParams: InputParameters;
 }
 
-export const generatePdfReport = (data: PdfExportData): void => {
+type Color = [number, number, number];
+
+const PRIMARY: Color = [59, 130, 246];
+const SUCCESS: Color = [34, 197, 94];
+const ERROR: Color = [239, 68, 68];
+const TEXT: Color = [31, 41, 55];
+const MUTED: Color = [107, 114, 128];
+const LIGHT_BG: Color = [249, 250, 251];
+const LINE: Color = [229, 231, 235];
+
+// The fonts built into jsPDF have no Cyrillic or Azerbaijani letters.
+const FONT = 'LiberationSans';
+const MARGIN = 20;
+const PADDING = 25;
+const TOP = 20;
+const FOOTER_HEIGHT = 20;
+
+const loadFont = async (url: string): Promise<string> => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Failed to load the report font: ${response.status}`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+};
+
+// Chrome has no Azerbaijani formats; Turkish writes numbers and numeric dates the same way
+const formatLocale = (language: string): string => (language === 'az' ? 'tr' : language);
+
+const localDate = (date: Date): string =>
+  [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+
+export const generatePdfReport = async (
+  { structureType, results, inputParams }: PdfExportData,
+  structureLabel: string,
+  t: TFunction,
+  language: string,
+): Promise<void> => {
+  const [regularFont, boldFont] = await Promise.all([loadFont(regularFontUrl), loadFont(boldFontUrl)]);
+
   const doc = new jsPDF();
+  doc.addFileToVFS('LiberationSans-Regular.ttf', regularFont);
+  doc.addFont('LiberationSans-Regular.ttf', FONT, 'normal');
+  doc.addFileToVFS('LiberationSans-Bold.ttf', boldFont);
+  doc.addFont('LiberationSans-Bold.ttf', FONT, 'bold');
+
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  
-  // Colors
-  const primaryColor: [number, number, number] = [59, 130, 246]; // Blue
-  const successColor: [number, number, number] = [34, 197, 94]; // Green
-  const errorColor: [number, number, number] = [239, 68, 68]; // Red
-  const textColor: [number, number, number] = [31, 41, 55]; // Dark gray
-  const mutedColor: [number, number, number] = [107, 114, 128]; // Gray
-  const lightBg: [number, number, number] = [249, 250, 251]; // Light background
-  
-  let yPos = 20;
-  
-  // Helper function to add section header
+  const now = new Date();
+  let yPos = TOP;
+
+  const label = (key: string, values?: Record<string, string | number>): string => t(`report.${key}`, values);
+  const unit = (key: string): string => label(`units.${key}`);
+  const number = (value: number, maxDecimals = 3): string =>
+    new Intl.NumberFormat(formatLocale(language), { maximumFractionDigits: maxDecimals, useGrouping: false }).format(value);
+
+  const setText = (size: number, style: 'normal' | 'bold', color: Color) => {
+    doc.setFont(FONT, style);
+    doc.setFontSize(size);
+    doc.setTextColor(...color);
+  };
+
+  // Start a new page when the next block would run into the footer
+  const ensureSpace = (height: number) => {
+    if (yPos + height > pageHeight - FOOTER_HEIGHT) {
+      doc.addPage();
+      yPos = TOP;
+    }
+  };
+
   const addSectionHeader = (title: string) => {
-    doc.setFillColor(...lightBg);
-    doc.rect(20, yPos - 5, pageWidth - 40, 10, 'F');
-    doc.setTextColor(...primaryColor);
-    doc.setFontSize(11);
-    doc.setFont('helvetica', 'bold');
-    doc.text(title, 25, yPos + 2);
-    yPos += 12;
+    ensureSpace(20); // the header and its first row stay together
+    doc.setFillColor(...LIGHT_BG);
+    doc.rect(MARGIN, yPos - 5, pageWidth - MARGIN * 2, 8, 'F');
+    setText(11, 'bold', PRIMARY);
+    doc.text(title, PADDING, yPos + 0.5);
+    yPos += 9;
   };
-  
-  // Helper function to add parameter row
-  const addParamRow = (label: string, value: string | number, unit?: string) => {
-    doc.setTextColor(...mutedColor);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
-    doc.text(label, 25, yPos);
-    
-    doc.setTextColor(...textColor);
-    doc.setFont('helvetica', 'bold');
-    const displayValue = typeof value === 'number' ? value.toString() : value;
-    doc.text(`${displayValue}${unit ? ' ' + unit : ''}`, pageWidth - 25, yPos, { align: 'right' });
-    yPos += 7;
+
+  const addParamRow = (name: string, value: string, valueUnit?: string) => {
+    ensureSpace(6);
+    setText(9, 'normal', MUTED);
+    doc.text(name, PADDING, yPos);
+    setText(9, 'bold', TEXT);
+    doc.text(valueUnit ? `${value} ${valueUnit}` : value, pageWidth - PADDING, yPos, { align: 'right' });
+    yPos += 6;
   };
-  
-  // Header - Simple title
-  doc.setTextColor(...textColor);
-  doc.setFontSize(18);
-  doc.setFont('helvetica', 'bold');
-  doc.text('Hydraulic Calculation Report', 20, yPos);
-  yPos += 8;
-  
-  doc.setFontSize(10);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...mutedColor);
-  doc.text(`Generated: ${new Date().toLocaleDateString('en-US', { 
-    year: 'numeric', 
-    month: 'long', 
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })}`, 20, yPos);
-  yPos += 5;
-  
-  // Divider
-  doc.setDrawColor(229, 231, 235);
+
+  const endSection = () => {
+    yPos += 4;
+  };
+
+  // Title
+  setText(18, 'bold', TEXT);
+  doc.text(label('title'), MARGIN, yPos);
+  yPos += 7;
+  setText(10, 'normal', MUTED);
+  const date = new Intl.DateTimeFormat(formatLocale(language), {
+    dateStyle: language === 'az' ? 'short' : 'long',
+    timeStyle: 'short',
+  }).format(now);
+  doc.text(label('generated', { date }), MARGIN, yPos);
+  yPos += 4;
+  doc.setDrawColor(...LINE);
   doc.setLineWidth(0.5);
-  doc.line(20, yPos, pageWidth - 20, yPos);
-  yPos += 12;
-  
-  // Structure Type & Material
-  addSectionHeader('Structure Information');
-  addParamRow('Structure Type', data.structureType);
-  addParamRow('Material', data.inputParams.material.charAt(0).toUpperCase() + data.inputParams.material.slice(1));
-  yPos += 5;
-  
-  // Geometric Parameters
-  addSectionHeader('Geometric Parameters');
-  
-  if (data.inputParams.diameter !== undefined) {
-    addParamRow('Diameter', data.inputParams.diameter, 'mm');
+  doc.line(MARGIN, yPos, pageWidth - MARGIN, yPos);
+  yPos += 10;
+
+  // Structure
+  addSectionHeader(label('structureInfo'));
+  addParamRow(label('structureType'), structureLabel);
+  addParamRow(label('material'), t(`calculator.${inputParams.material}`));
+  endSection();
+
+  // Geometry
+  addSectionHeader(label('geometry'));
+  if (inputParams.diameter !== undefined) addParamRow(label('diameter'), number(inputParams.diameter), unit('mm'));
+  if (inputParams.width !== undefined) addParamRow(label('width'), number(inputParams.width), unit('mm'));
+  if (inputParams.height !== undefined) addParamRow(label('height'), number(inputParams.height), unit('mm'));
+  if (inputParams.bottomWidth !== undefined) addParamRow(label('bottomWidth'), number(inputParams.bottomWidth), unit('m'));
+  if (inputParams.sideSlope !== undefined) addParamRow(label('sideSlope'), `1:${number(inputParams.sideSlope)}`);
+  if (inputParams.channelLength !== undefined) addParamRow(label('channelLength'), number(inputParams.channelLength), unit('m'));
+  addParamRow(label('flowHeight'), number(inputParams.flowHeightPercent), '%');
+  addParamRow(label('slope'), number(inputParams.slope, 6), '%');
+  endSection();
+
+  // Hydraulic inputs
+  addSectionHeader(label('hydraulicInputs'));
+  addParamRow(label('rainIntensity'), number(inputParams.rainIntensity), unit('lsha'));
+  addParamRow(label('calculationArea'), number(inputParams.calculationArea, 6), unit('ha'));
+  if (inputParams.manningN !== undefined) addParamRow(label('manningN'), number(inputParams.manningN, 6));
+  if (inputParams.designFlow) addParamRow(label('designFlow'), inputParams.designFlow, unit('m3s'));
+  endSection();
+
+  // Flow result
+  const isFlowSatisfied = results.result === 'FLOW_IS_SATISFIED';
+  const statusColor = isFlowSatisfied ? SUCCESS : ERROR;
+  ensureSpace(22);
+  doc.setFillColor(...statusColor);
+  doc.roundedRect(MARGIN, yPos - 4, pageWidth - MARGIN * 2, 14, 3, 3, 'F');
+  setText(14, 'bold', [255, 255, 255]);
+  doc.text(label(isFlowSatisfied ? 'flowSatisfied' : 'flowFailed'), pageWidth / 2, yPos + 4.8, { align: 'center' });
+  yPos += 18;
+
+  // Calculated values; the backend rounds them to 3 decimals
+  addSectionHeader(label('calculated'));
+  addParamRow(label('area'), number(results.crossSectionalArea), unit('m2'));
+  addParamRow(label('perimeter'), number(results.wettedPerimeter), unit('m'));
+  addParamRow(label('radius'), number(results.hydraulicRadius), unit('m'));
+  addParamRow(label('velocity'), number(results.waterSpeed), unit('ms'));
+  endSection();
+
+  // Flow rates
+  const { currentFlowRate, requiredFlowRate } = results;
+  addSectionHeader(label('flowAnalysis'));
+  addParamRow(label('capacity'), number(currentFlowRate), unit('ls'));
+  addParamRow(label('required'), number(requiredFlowRate), unit('ls'));
+  if (requiredFlowRate > 0) {
+    addParamRow(label('ratio'), number((currentFlowRate / requiredFlowRate) * 100, 1), '%');
   }
-  if (data.inputParams.width !== undefined) {
-    addParamRow('Width', data.inputParams.width, 'mm');
-  }
-  if (data.inputParams.height !== undefined) {
-    addParamRow('Height', data.inputParams.height, 'mm');
-  }
-  if (data.inputParams.bottomWidth !== undefined) {
-    addParamRow('Bottom Width', data.inputParams.bottomWidth, 'm');
-  }
-  if (data.inputParams.sideSlope !== undefined) {
-    addParamRow('Side Slope', `1:${data.inputParams.sideSlope}`);
-  }
-  if (data.inputParams.channelLength !== undefined) {
-    addParamRow('Channel Length', data.inputParams.channelLength, 'm');
-  }
-  
-  addParamRow('Flow Height', data.inputParams.flowHeightPercent, '%');
-  addParamRow('Slope', data.inputParams.slope, '%');
-  yPos += 5;
-  
-  // Hydraulic Input Parameters
-  addSectionHeader('Hydraulic Input Parameters');
-  addParamRow('Rain Intensity', data.inputParams.rainIntensity, 'L/s/ha');
-  addParamRow('Calculation Area', data.inputParams.calculationArea, 'ha');
-  if (data.inputParams.manningN !== undefined) {
-    addParamRow("Manning's n", data.inputParams.manningN);
-  }
-  if (data.inputParams.designFlow) {
-    addParamRow('Design Flow', data.inputParams.designFlow, 'm³/s');
-  }
-  yPos += 5;
-  
-  // Flow Result Status (prominent display)
-  const isFlowSatisfied = data.results.result === 'FLOW_IS_SATISFIED';
-  doc.setFillColor(...(isFlowSatisfied ? successColor : errorColor));
-  doc.roundedRect(20, yPos, pageWidth - 40, 20, 3, 3, 'F');
-  
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(14);
-  doc.setFont('helvetica', 'bold');
-  const statusText = isFlowSatisfied ? '✓ FLOW IS SATISFIED' : '✗ FLOW FAILED';
-  doc.text(statusText, pageWidth / 2, yPos + 13, { align: 'center' });
-  yPos += 30;
-  
-  // Calculated Hydraulic Parameters
-  addSectionHeader('Calculated Hydraulic Parameters');
-  addParamRow('Cross-Sectional Area (A)', data.results.crossSectionalArea.toFixed(6), 'm²');
-  addParamRow('Wetted Perimeter (P)', data.results.wettedPerimeter.toFixed(6), 'm');
-  addParamRow('Hydraulic Radius (R = A/P)', data.results.hydraulicRadius.toFixed(6), 'm');
-  addParamRow('Flow Velocity (V)', data.results.waterSpeed.toFixed(4), 'm/s');
-  yPos += 5;
-  
-  // Flow Rate Comparison
-  addSectionHeader('Flow Rate Analysis');
-  addParamRow('Pipe Capacity (Q)', data.results.currentFlowRate.toFixed(4), 'L/s');
-  addParamRow('Required Flow Rate (Qr)', data.results.requiredFlowRate.toFixed(4), 'L/s');
-  
-  const flowRatio = (data.results.currentFlowRate / data.results.requiredFlowRate * 100).toFixed(1);
-  addParamRow('Capacity Ratio (Q/Qr)', flowRatio, '%');
-  
-  const flowDifference = data.results.currentFlowRate - data.results.requiredFlowRate;
-  addParamRow('Flow Margin', flowDifference.toFixed(4), 'L/s');
-  yPos += 5;
-  
-  // Design Verification Section
-  addSectionHeader('Design Verification Checks');
-  
-  const verifications = [
-    { 
-      label: 'Slope Check', 
-      passed: data.results.isSlopeValid,
-      description: data.results.isSlopeValid ? 'Within acceptable range' : 'Outside acceptable range'
-    },
-    { 
-      label: 'Filling Ratio Check', 
-      passed: data.results.isFillingRatioValid,
-      description: data.results.isFillingRatioValid ? 'Adequate freeboard maintained' : 'Insufficient freeboard'
-    },
-    { 
-      label: 'Self-Cleansing Velocity', 
-      passed: data.results.isSelfCleansingValid,
-      description: data.results.isSelfCleansingValid ? 'Velocity sufficient for self-cleansing' : 'Velocity too low for self-cleansing'
-    },
+  addParamRow(label('margin'), number(currentFlowRate - requiredFlowRate), unit('ls'));
+  endSection();
+
+  // Design checks
+  addSectionHeader(label('checks'));
+  const checks = [
+    { key: 'slope', passed: results.isSlopeValid },
+    { key: 'filling', passed: results.isFillingRatioValid },
+    { key: 'cleansing', passed: results.isSelfCleansingValid },
   ];
-  
-  verifications.forEach((check) => {
-    const checkColor = check.passed ? successColor : errorColor;
-    
-    // Status indicator
-    doc.setFillColor(...checkColor);
-    doc.circle(28, yPos - 2, 2.5, 'F');
-    
-    doc.setTextColor(...textColor);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.text(check.label, 35, yPos);
-    
-    doc.setTextColor(...checkColor);
-    doc.text(check.passed ? 'PASS' : 'FAIL', pageWidth - 25, yPos, { align: 'right' });
-    
-    yPos += 5;
-    doc.setTextColor(...mutedColor);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.text(check.description, 35, yPos);
-    yPos += 8;
+  checks.forEach(({ key, passed }) => {
+    const color = passed ? SUCCESS : ERROR;
+    ensureSpace(10);
+    doc.setFillColor(...color);
+    doc.circle(28, yPos - 1, 2, 'F');
+    setText(9, 'bold', TEXT);
+    doc.text(label(`${key}Check`), 35, yPos);
+    setText(9, 'bold', color);
+    doc.text(label(passed ? 'pass' : 'fail'), pageWidth - PADDING, yPos, { align: 'right' });
+    setText(8, 'normal', MUTED);
+    doc.text(label(`${key}${passed ? 'Pass' : 'Fail'}`), 35, yPos + 4);
+    yPos += 9.5;
   });
-  
-  // Summary Box
-  yPos += 5;
-  doc.setFillColor(...lightBg);
-  doc.roundedRect(20, yPos, pageWidth - 40, 25, 2, 2, 'F');
-  doc.setDrawColor(...(isFlowSatisfied ? successColor : errorColor));
-  doc.setLineWidth(1);
-  doc.roundedRect(20, yPos, pageWidth - 40, 25, 2, 2, 'S');
-  
-  doc.setTextColor(...textColor);
-  doc.setFontSize(10);
-  doc.setFont('helvetica', 'bold');
-  doc.text('Summary:', 25, yPos + 8);
-  
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  const summaryText = isFlowSatisfied 
-    ? `The ${data.structureType.toLowerCase()} design meets all hydraulic requirements. Pipe capacity of ${data.results.currentFlowRate.toFixed(2)} L/s exceeds the required ${data.results.requiredFlowRate.toFixed(2)} L/s.`
-    : `The ${data.structureType.toLowerCase()} design does not meet hydraulic requirements. Consider increasing dimensions or adjusting slope.`;
-  
-  const splitSummary = doc.splitTextToSize(summaryText, pageWidth - 55);
-  doc.text(splitSummary, 25, yPos + 16);
-  
-  // Footer
-  const footerY = pageHeight - 12;
-  doc.setDrawColor(229, 231, 235);
-  doc.setLineWidth(0.3);
-  doc.line(20, footerY - 5, pageWidth - 20, footerY - 5);
-  
-  doc.setTextColor(180, 180, 180);
-  doc.setFontSize(8);
-  doc.setFont('helvetica', 'normal');
-  doc.text('Generated by FlowMaster', pageWidth / 2, footerY, { align: 'center' });
-  
-  // Save the PDF
-  const fileName = `Hydraulic_Report_${data.structureType.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
-  doc.save(fileName);
+
+  // Summary
+  setText(9, 'normal', TEXT);
+  const summary: string[] = doc.splitTextToSize(
+    label(isFlowSatisfied ? 'summarySatisfied' : 'summaryFailed', {
+      capacity: number(currentFlowRate),
+      required: number(requiredFlowRate),
+    }),
+    pageWidth - PADDING * 2,
+  );
+  const summaryHeight = 11 + summary.length * 4;
+  ensureSpace(summaryHeight);
+  doc.setFillColor(...LIGHT_BG);
+  doc.setDrawColor(...statusColor);
+  doc.setLineWidth(0.7);
+  doc.roundedRect(MARGIN, yPos - 2, pageWidth - MARGIN * 2, summaryHeight, 2, 2, 'FD');
+  setText(10, 'bold', TEXT);
+  doc.text(label('summary'), PADDING, yPos + 4);
+  setText(9, 'normal', TEXT);
+  doc.text(summary, PADDING, yPos + 9);
+
+  // Footer on every page
+  const total = doc.getNumberOfPages();
+  for (let page = 1; page <= total; page++) {
+    doc.setPage(page);
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.3);
+    doc.line(MARGIN, pageHeight - 15, pageWidth - MARGIN, pageHeight - 15);
+    setText(8, 'normal', MUTED);
+    doc.text(label('footer'), MARGIN, pageHeight - 10);
+    doc.text(label('page', { page, total }), pageWidth - MARGIN, pageHeight - 10, { align: 'right' });
+  }
+
+  // Browsers can drop non-Latin file names, so the name uses the type's English key
+  const fileType = structureType.split('_').map((word) => word[0].toUpperCase() + word.slice(1)).join('_');
+  doc.save(`Hydraulic_Report_${fileType}_${localDate(now)}.pdf`);
 };

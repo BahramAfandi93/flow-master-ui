@@ -10,13 +10,13 @@ import BoxCulvertInputs from "@/components/calculator/inputs/BoxCulvertInputs";
 import TrapezoidalChannelInputs from "@/components/calculator/inputs/TrapezoidalChannelInputs";
 import RectangularChannelInputs from "@/components/calculator/inputs/RectangularChannelInputs";
 import TriangularChannelInputs from "@/components/calculator/inputs/TriangularChannelInputs";
-import ResultsPanel, {HydraulicApiResponse} from "@/components/calculator/ResultsPanel";
+import ResultsPanel from "@/components/calculator/ResultsPanel";
 import {
     calculateStructure,
     mapStructureTypeToShape,
     CalculateStructureRequest
 } from "@/lib/api";
-import {generatePdfReport, InputParameters} from "@/lib/pdfExport";
+import {generatePdfReport, InputParameters, PdfExportData} from "@/lib/pdfExport";
 import {toast} from "sonner";
 
 const structureLabelKeys: Record<StructureType, string> = {
@@ -29,7 +29,7 @@ const structureLabelKeys: Record<StructureType, string> = {
 };
 
 const Calculator = () => {
-    const {t} = useTranslation();
+    const {t, i18n} = useTranslation();
     // Structure type selection
     const [structureType, setStructureType] = useState<StructureType | null>(null);
 
@@ -56,11 +56,46 @@ const Calculator = () => {
     const [sideSlope, setSideSlope] = useState<number>(2);
     const [channelLength, setChannelLength] = useState<number>(100);
 
-    // Results state
-    const [results, setResults] = useState<HydraulicApiResponse | null>(null);
+    // Results together with the inputs that produced them, so an export never mixes in later edits
+    const [calculation, setCalculation] = useState<PdfExportData | null>(null);
+    const results = calculation?.results ?? null;
 
     const handleCalculate = async () => {
         if (!structureType) return;
+
+        // Build input parameters based on structure type
+        const inputParams: InputParameters = {
+            material,
+            slope,
+            flowHeightPercent: flowHeight,
+            rainIntensity,
+            calculationArea,
+        };
+
+        // Add structure-specific parameters
+        if (structureType === 'circular_culvert') {
+            inputParams.diameter = diameter;
+        } else if (structureType === 'box_culvert') {
+            inputParams.width = boxWidth;
+            inputParams.height = boxHeight;
+        } else if (structureType === 'rectangular_channel') {
+            inputParams.width = channelWidth * 1000;
+            inputParams.height = channelDepth * 1000;
+            inputParams.channelLength = channelLength;
+            inputParams.manningN = manningN;
+            inputParams.designFlow = designFlow;
+        } else if (structureType === 'trapezoidal_channel') {
+            inputParams.bottomWidth = bottomWidth;
+            inputParams.sideSlope = sideSlope;
+            inputParams.channelLength = channelLength;
+            inputParams.manningN = manningN;
+            inputParams.designFlow = designFlow;
+        } else if (structureType === 'triangular_channel') {
+            inputParams.sideSlope = sideSlope;
+            inputParams.channelLength = channelLength;
+            inputParams.manningN = manningN;
+            inputParams.designFlow = designFlow;
+        }
 
         try {
             // Build the request payload based on structure type
@@ -83,7 +118,7 @@ const Calculator = () => {
             // Call the API
             const apiResponse = await calculateStructure(request);
 
-            setResults(apiResponse);
+            setCalculation({structureType, results: apiResponse, inputParams});
 
             // Show toast based on API result
             if (apiResponse.result === 'FLOW_IS_SATISFIED') {
@@ -113,68 +148,27 @@ const Calculator = () => {
         setBottomWidth(1);
         setSideSlope(2);
         setChannelLength(100);
-        setResults(null);
+        setCalculation(null);
         toast.info("Inputs reset to defaults.");
     };
 
     const handleBackToSelection = () => {
         setStructureType(null);
-        setResults(null);
+        setCalculation(null);
     };
 
-    const handleExport = () => {
-        if (!results || !structureType) {
+    const handleExport = async () => {
+        if (!calculation) {
             toast.error("Please calculate results first before exporting.");
             return;
         }
         
-        const structureLabel = t(structureLabelKeys[structureType]);
-        
-        // Build input parameters based on structure type
-        const inputParams: InputParameters = {
-            structureType: structureLabel,
-            material,
-            slope,
-            flowHeightPercent: flowHeight,
-            rainIntensity,
-            calculationArea,
-        };
-        
-        // Add structure-specific parameters
-        if (structureType === 'circular_culvert') {
-            inputParams.diameter = diameter;
-        } else if (structureType === 'box_culvert') {
-            inputParams.width = boxWidth;
-            inputParams.height = boxHeight;
-        } else if (structureType === 'rectangular_channel') {
-            inputParams.width = channelWidth * 1000;
-            inputParams.height = channelDepth * 1000;
-            inputParams.channelLength = channelLength;
-            inputParams.manningN = manningN;
-            inputParams.designFlow = designFlow;
-        } else if (structureType === 'trapezoidal_channel') {
-            inputParams.bottomWidth = bottomWidth;
-            inputParams.sideSlope = sideSlope;
-            inputParams.channelLength = channelLength;
-            inputParams.manningN = manningN;
-            inputParams.designFlow = designFlow;
-        } else if (structureType === 'triangular_channel') {
-            inputParams.sideSlope = sideSlope;
-            inputParams.channelLength = channelLength;
-            inputParams.manningN = manningN;
-            inputParams.designFlow = designFlow;
-        }
-        
         try {
-            generatePdfReport({
-                structureType: structureLabel,
-                results,
-                inputParams,
-            });
-            toast.success("PDF report generated successfully!");
+            await generatePdfReport(calculation, t(structureLabelKeys[calculation.structureType]), t, i18n.resolvedLanguage ?? "en");
+            toast.success(t('report.exported'));
         } catch (error) {
             console.error('PDF export error:', error);
-            toast.error("Failed to generate PDF report.");
+            toast.error(t('report.exportFailed'));
         }
     };
 
