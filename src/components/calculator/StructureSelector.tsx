@@ -1,5 +1,6 @@
-import { Circle, Square, Triangle, Waves, Lock, RectangleHorizontal } from "lucide-react";
+import { Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import StructureIcon from "./StructureIcons";
 
 export type StructureType = 
   | 'circular_culvert' 
@@ -22,35 +23,35 @@ const structureOptions: StructureOption[] = [
     type: 'circular_culvert',
     labelKey: 'calculator.circularCulvert',
     descKey: 'calculator.circularCulvertDesc',
-    icon: <Circle className="w-6 h-6" />,
+    icon: <StructureIcon type="circular_culvert" />,
     available: true
   },
   {
     type: 'box_culvert',
     labelKey: 'calculator.boxCulvert',
     descKey: 'calculator.boxCulvertDesc',
-    icon: <RectangleHorizontal className="w-6 h-6" />,
+    icon: <StructureIcon type="box_culvert" />,
     available: true
   },
   {
     type: 'rectangular_channel',
     labelKey: 'calculator.rectangularChannel',
     descKey: 'calculator.rectangularChannelDesc',
-    icon: <Square className="w-6 h-6" />,
+    icon: <StructureIcon type="rectangular_channel" />,
     available: false
   },
   {
     type: 'trapezoidal_channel',
     labelKey: 'calculator.trapezoidalChannel',
     descKey: 'calculator.trapezoidalChannelDesc',
-    icon: <Waves className="w-6 h-6" />,
+    icon: <StructureIcon type="trapezoidal_channel" />,
     available: false
   },
   {
     type: 'triangular_channel',
     labelKey: 'calculator.triangularChannel',
     descKey: 'calculator.triangularChannelDesc',
-    icon: <Triangle className="w-6 h-6" />,
+    icon: <StructureIcon type="triangular_channel" />,
     available: false
   }
 ];
