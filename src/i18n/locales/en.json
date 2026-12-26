@@ -88,6 +88,8 @@
     "channelLength": "Channel Length",
     "flowHeight": "Flow Height",
     "slope": "Slope",
+    "schematic": "Schematic View",
+    "notToScale": "Not to scale. h: water depth",
     "hydraulicInputs": "Hydraulic Input Parameters",
     "rainIntensity": "Rain Intensity",
     "calculationArea": "Calculation Area",

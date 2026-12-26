@@ -88,6 +88,8 @@
     "channelLength": "Kanalın uzunluğu",
     "flowHeight": "Dolma faizi",
     "slope": "Maillik",
+    "schematic": "Sxematik görünüş",
+    "notToScale": "Miqyassız. h: suyun dərinliyi",
     "hydraulicInputs": "Hidravlik giriş parametrləri",
     "rainIntensity": "Yağış intensivliyi",
     "calculationArea": "Hesablama sahəsi",

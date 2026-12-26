@@ -88,6 +88,8 @@
     "channelLength": "Длина канала",
     "flowHeight": "Высота потока",
     "slope": "Уклон",
+    "schematic": "Схематический вид",
+    "notToScale": "Не в масштабе. h: глубина воды",
     "hydraulicInputs": "Исходные гидравлические параметры",
     "rainIntensity": "Интенсивность дождя",
     "calculationArea": "Площадь расчёта",
