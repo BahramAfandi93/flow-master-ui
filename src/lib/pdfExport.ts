@@ -2,6 +2,7 @@ import jsPDF from 'jspdf';
 import type { TFunction } from 'i18next';
 import type { StructureType } from '@/components/calculator/StructureSelector';
 import { CalculateStructureResponse } from './api';
+import { drawCulvertSchematic, SchematicShape } from './pdfSchematic';
 import regularFontUrl from '@/assets/fonts/LiberationSans-Regular.ttf';
 import boldFontUrl from '@/assets/fonts/LiberationSans-Bold.ttf';
 
@@ -51,6 +52,8 @@ const MARGIN = 20;
 const PADDING = 25;
 const TOP = 20;
 const FOOTER_HEIGHT = 20;
+const SCHEMATIC_WIDTH = 72;
+const COLUMN_GAP = 4;
 
 const loadFont = async (url: string): Promise<string> => {
   const response = await fetch(url);
@@ -87,6 +90,7 @@ export const generatePdfReport = async (
   const pageHeight = doc.internal.pageSize.getHeight();
   const now = new Date();
   let yPos = TOP;
+  let sectionRight = pageWidth - MARGIN;
 
   const label = (key: string, values?: Record<string, string | number>): string => t(`report.${key}`, values);
   const unit = (key: string): string => label(`units.${key}`);
@@ -110,7 +114,7 @@ export const generatePdfReport = async (
   const addSectionHeader = (title: string) => {
     ensureSpace(20); // the header and its first row stay together
     doc.setFillColor(...LIGHT_BG);
-    doc.rect(MARGIN, yPos - 5, pageWidth - MARGIN * 2, 8, 'F');
+    doc.rect(MARGIN, yPos - 5, sectionRight - MARGIN, 8, 'F');
     setText(11, 'bold', PRIMARY);
     doc.text(title, PADDING, yPos + 0.5);
     yPos += 9;
@@ -121,7 +125,7 @@ export const generatePdfReport = async (
     setText(9, 'normal', MUTED);
     doc.text(name, PADDING, yPos);
     setText(9, 'bold', TEXT);
-    doc.text(valueUnit ? `${value} ${valueUnit}` : value, pageWidth - PADDING, yPos, { align: 'right' });
+    doc.text(valueUnit ? `${value} ${valueUnit}` : value, sectionRight - (PADDING - MARGIN), yPos, { align: 'right' });
     yPos += 6;
   };
 
@@ -144,6 +148,21 @@ export const generatePdfReport = async (
   doc.setLineWidth(0.5);
   doc.line(MARGIN, yPos, pageWidth - MARGIN, yPos);
   yPos += 10;
+
+  // Culverts show their cross-section to the right of the input sections
+  const { diameter, width, height, flowHeightPercent } = inputParams;
+  const millimeters = (value: number): string => `${number(value)} ${unit('mm')}`;
+  let schematic: { shape: SchematicShape; fullHeight: number } | null = null;
+  if (structureType === 'circular_culvert' && diameter) {
+    schematic = { shape: { type: 'circle', diameterLabel: `D = ${millimeters(diameter)}` }, fullHeight: diameter };
+  } else if (structureType === 'box_culvert' && width && height) {
+    schematic = {
+      shape: { type: 'box', width, height, widthLabel: `B = ${millimeters(width)}`, heightLabel: `H = ${millimeters(height)}` },
+      fullHeight: height,
+    };
+  }
+  const inputsTop = yPos - 5;
+  if (schematic) sectionRight -= SCHEMATIC_WIDTH + COLUMN_GAP;
 
   // Structure
   addSectionHeader(label('structureInfo'));
@@ -170,6 +189,32 @@ export const generatePdfReport = async (
   if (inputParams.manningN !== undefined) addParamRow(label('manningN'), number(inputParams.manningN, 6));
   if (inputParams.designFlow) addParamRow(label('designFlow'), inputParams.designFlow, unit('m3s'));
   endSection();
+
+  // Schematic view
+  if (schematic) {
+    sectionRight = pageWidth - MARGIN;
+    const x = sectionRight - SCHEMATIC_WIDTH;
+    const panelHeight = yPos - 9 - inputsTop;
+    doc.setFillColor(...LIGHT_BG);
+    doc.rect(x, inputsTop, SCHEMATIC_WIDTH, 8, 'F');
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.3);
+    doc.rect(x, inputsTop, SCHEMATIC_WIDTH, panelHeight, 'S');
+    setText(11, 'bold', PRIMARY);
+    doc.text(label('schematic'), x + 5, inputsTop + 5.5);
+    setText(7, 'normal', MUTED);
+    doc.text(label('notToScale'), x + SCHEMATIC_WIDTH / 2, inputsTop + panelHeight - 2, { align: 'center' });
+
+    const waterDepth = millimeters((schematic.fullHeight * flowHeightPercent) / 100);
+    drawCulvertSchematic(
+      doc,
+      { x, y: inputsTop + 10, width: SCHEMATIC_WIDTH, height: panelHeight - 17 },
+      schematic.shape,
+      flowHeightPercent,
+      `h = ${waterDepth} (${number(flowHeightPercent)} %)`,
+      FONT,
+    );
+  }
 
   // Flow result
   const isFlowSatisfied = results.result === 'FLOW_IS_SATISFIED';
