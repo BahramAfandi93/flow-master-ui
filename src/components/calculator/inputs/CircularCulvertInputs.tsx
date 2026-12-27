@@ -56,7 +56,7 @@ const CircularCulvertInputs = ({
           onValueChange={(v) => setDiameter(Number(v))}
         >
           <SelectTrigger>
-            <SelectValue placeholder="Select diameter" />
+            <SelectValue placeholder={t('calculator.selectDiameter')} />
           </SelectTrigger>
           <SelectContent>
             {standardDiameters.map((d) => (
@@ -132,7 +132,7 @@ const CircularCulvertInputs = ({
         <Label>{t('calculator.material')}</Label>
         <Select value={material} onValueChange={setMaterial}>
           <SelectTrigger>
-            <SelectValue placeholder="Select material" />
+            <SelectValue placeholder={t('calculator.selectMaterial')} />
           </SelectTrigger>
           <SelectContent>
             {materials.map((m) => (

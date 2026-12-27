@@ -122,13 +122,13 @@ const Calculator = () => {
 
             // Show toast based on API result
             if (apiResponse.result === 'FLOW_IS_SATISFIED') {
-                toast.success("Flow calculation successful! All checks passed.");
+                toast.success(t('messages.calculationSatisfied'));
             } else {
-                toast.warning("Flow calculation complete. Some checks require attention.");
+                toast.warning(t('messages.calculationFailed'));
             }
         } catch (error) {
             console.error('Calculation error:', error);
-            toast.error(error instanceof Error ? error.message : "Failed to calculate. Please try again.");
+            toast.error(t('messages.calculationError'));
         }
     };
 
@@ -149,7 +149,7 @@ const Calculator = () => {
         setSideSlope(2);
         setChannelLength(100);
         setCalculation(null);
-        toast.info("Inputs reset to defaults.");
+        toast.info(t('messages.reset'));
     };
 
     const handleBackToSelection = () => {
@@ -159,7 +159,7 @@ const Calculator = () => {
 
     const handleExport = async () => {
         if (!calculation) {
-            toast.error("Please calculate results first before exporting.");
+            toast.error(t('messages.calculateFirst'));
             return;
         }
         

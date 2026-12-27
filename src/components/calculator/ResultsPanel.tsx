@@ -1,4 +1,5 @@
 import {CheckCircle, XCircle, Info, Download} from "lucide-react";
+import {useTranslation} from "react-i18next";
 import {CalculateStructureResponse} from "@/lib/api";
 import {Button} from "@/components/ui/button";
 
@@ -19,6 +20,7 @@ const StatusIcon = ({passed}: { passed: boolean }) => {
 };
 
 const StatusBadge = ({label, passed}: { label: string; passed: boolean }) => {
+    const {t} = useTranslation();
     const baseClasses = "flex items-center gap-2 p-3 border";
     const typeClasses = passed
         ? "bg-success/10 border-success/30"
@@ -27,7 +29,7 @@ const StatusBadge = ({label, passed}: { label: string; passed: boolean }) => {
     return (
         <div className={`${baseClasses} ${typeClasses}`}>
             <StatusIcon passed={passed}/>
-            <span className="text-sm text-foreground">{label}: {passed ? 'Valid' : 'Invalid'}</span>
+            <span className="text-sm text-foreground">{label}: {t(passed ? 'resultsPanel.valid' : 'resultsPanel.invalid')}</span>
         </div>
     );
 };
@@ -43,48 +45,51 @@ const ResultRow = ({label, value, unit}: { label: string; value: string | number
 );
 
 const ResultsPanel = ({results, onExport}: ResultsPanelProps) => {
+    const {t, i18n} = useTranslation();
+
     if (!results) {
         return (
             <div
                 className="bg-card border border-border p-6 h-full flex flex-col items-center justify-center text-center">
                 <Info className="w-12 h-12 text-muted-foreground/50 mb-4"/>
-                <h3 className="text-lg font-medium text-foreground mb-2">No Results Yet</h3>
+                <h3 className="text-lg font-medium text-foreground mb-2">{t('resultsPanel.emptyTitle')}</h3>
                 <p className="text-sm text-muted-foreground max-w-xs">
-                    Enter pipe parameters and click "Calculate" to see hydraulic results and design checks.
+                    {t('resultsPanel.emptyMessage')}
                 </p>
             </div>
         );
     }
 
     return (
-        <div className="bg-card border border-border p-6 h-full overflow-auto">
-            <h2 className="text-lg font-semibold text-foreground mb-6">Calculation Results</h2>
+        // lang keeps the CSS uppercase headings correct in Azerbaijani (i -> İ)
+        <div lang={i18n.resolvedLanguage} className="bg-card border border-border p-6 h-full overflow-auto">
+            <h2 className="text-lg font-semibold text-foreground mb-6">{t('resultsPanel.title')}</h2>
 
             {/* Hydraulic Parameters */}
             <div className="mb-8">
                 <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
-                    Hydraulic Parameters
+                    {t('resultsPanel.hydraulicParameters')}
                 </h3>
                 <div className="bg-muted/30 border border-border p-4">
                     <ResultRow
-                        label="Cross-Sectional Area"
+                        label={t('resultsPanel.area')}
                         value={results.crossSectionalArea.toFixed(4)}
-                        unit="m²"
+                        unit={t('report.units.m2')}
                     />
                     <ResultRow
-                        label="Water Speed"
+                        label={t('resultsPanel.velocity')}
                         value={results.waterSpeed.toFixed(2)}
-                        unit="m/s"
+                        unit={t('report.units.ms')}
                     />
                     <ResultRow
-                        label="Hydraulic Radius"
+                        label={t('resultsPanel.radius')}
                         value={results.hydraulicRadius.toFixed(4)}
-                        unit="m"
+                        unit={t('report.units.m')}
                     />
                     <ResultRow
-                        label="Wetted Perimeter"
+                        label={t('resultsPanel.perimeter')}
                         value={results.wettedPerimeter.toFixed(4)}
-                        unit="m"
+                        unit={t('report.units.m')}
                     />
                 </div>
             </div>
@@ -92,18 +97,18 @@ const ResultsPanel = ({results, onExport}: ResultsPanelProps) => {
             {/* Flow Rate Results */}
             <div className="mb-8">
                 <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
-                    Flow Rate Results
+                    {t('resultsPanel.flowRate')}
                 </h3>
                 <div className="bg-muted/30 border border-border p-4">
                     <ResultRow
-                        label="Current Flow Rate"
+                        label={t('resultsPanel.currentFlowRate')}
                         value={results.currentFlowRate.toFixed(2)}
-                        unit="L/s"
+                        unit={t('report.units.ls')}
                     />
                     <ResultRow
-                        label="Required Flow Rate"
+                        label={t('resultsPanel.requiredFlowRate')}
                         value={results.requiredFlowRate.toFixed(2)}
-                        unit="L/s"
+                        unit={t('report.units.ls')}
                     />
                 </div>
                 <div className={`mt-3 p-3 border text-center font-semibold ${
@@ -112,20 +117,20 @@ const ResultsPanel = ({results, onExport}: ResultsPanelProps) => {
                         : 'bg-destructive/10 border-destructive/30 text-destructive'
                 }`}>
                     {results.result === 'FLOW_IS_SATISFIED'
-                        ? 'FLOW IS SATISFIED'
-                        : 'FLOW FAILED'}
+                        ? t('report.flowSatisfied')
+                        : t('report.flowFailed')}
                 </div>
             </div>
 
             {/* Design Checks */}
             <div className="mb-8">
                 <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
-                    Design Verification
+                    {t('resultsPanel.checks')}
                 </h3>
                 <div className="space-y-2">
-                    <StatusBadge label="Slope" passed={results.isSlopeValid}/>
-                    <StatusBadge label="Filling Ratio" passed={results.isFillingRatioValid}/>
-                    <StatusBadge label="Self-Cleansing" passed={results.isSelfCleansingValid}/>
+                    <StatusBadge label={t('resultsPanel.slope')} passed={results.isSlopeValid}/>
+                    <StatusBadge label={t('resultsPanel.fillingRatio')} passed={results.isFillingRatioValid}/>
+                    <StatusBadge label={t('resultsPanel.selfCleansing')} passed={results.isSelfCleansingValid}/>
                 </div>
             </div>
 
@@ -136,7 +141,7 @@ const ResultsPanel = ({results, onExport}: ResultsPanelProps) => {
                 onClick={onExport}
             >
                 <Download className="w-4 h-4 mr-2"/>
-                Export PDF
+                {t('calculator.exportPdf')}
             </Button>
         </div>
     );
