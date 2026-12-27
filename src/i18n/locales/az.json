@@ -208,7 +208,7 @@
     "belowLowest": "Xəritədəki ən aşağı xətt olan {{line}} xəttindən kənarda. Həqiqi qiymət daha aşağı ola bilər.",
     "pastLine": "{{line}} xəttindən kənarda, interpolyasiya üçün ikinci xətt yoxdur.",
     "outside": "Ölkə sərhədinin daxilinə klikləyin.",
-    "noLines": "Xəritədə Naxçıvan üçün xətt yoxdur, ona görə qiymət götürmək mümkün deyil.",
+    "nakhchivan": "Xəritədə Naxçıvan üçün xətt yoxdur, ona görə orada hər yerdə {{value}} götürülür.",
     "zoomIn": "Böyüt",
     "zoomOut": "Kiçilt",
     "mapLabel": "Yağış intensivliyi xəritəsi. Nöqtəyə klikləyin və ya nişanı ox düymələri ilə hərəkət etdirin.",

@@ -8,11 +8,15 @@ export type Point = [number, number];
 export type RainMapReading =
   | { value: number; note: "onLine" | "closeTo" | "aboveHighest" | "belowLowest" | "pastLine"; line: number }
   | { value: number; note: "between"; low: number; high: number }
-  | { value: null; note: "outside" | "noLines" };
+  | { value: number; note: "nakhchivan" }
+  | { value: null; note: "outside" };
 
 export const MAP_WIDTH = 945;
 export const MAP_HEIGHT = 741;
 export const LEVELS = [30, 40, 50, 60, 80, 100];
+
+/** The source map has no lines in Nakhchivan, so one fixed value is used there. */
+export const NAKHCHIVAN_VALUE = 60;
 
 const ON_LINE_PX = 2.5;
 const BORDER_TOLERANCE_PX = 12;
@@ -63,9 +67,12 @@ const distanceTo = (points: Point[], x: number, y: number) => {
 
 /** Rain intensity at a map point: a line's own number on the line, interpolated between lines. */
 export const readRainMap = (x: number, y: number): RainMapReading => {
-  if (isInside(nakhchivan, x, y)) return { value: null, note: "noLines" };
-  if (!isInside(mainland, x, y) && distanceTo(mainland, x, y) > BORDER_TOLERANCE_PX) {
-    return { value: null, note: "outside" };
+  if (!isInside(mainland, x, y)) {
+    if (isInside(nakhchivan, x, y)) return { value: NAKHCHIVAN_VALUE, note: "nakhchivan" };
+    const toMainland = distanceTo(mainland, x, y);
+    const toNakhchivan = distanceTo(nakhchivan, x, y);
+    if (Math.min(toMainland, toNakhchivan) > BORDER_TOLERANCE_PX) return { value: null, note: "outside" };
+    if (toNakhchivan < toMainland) return { value: NAKHCHIVAN_VALUE, note: "nakhchivan" };
   }
 
   let nearest = { value: 0, distance: Infinity };

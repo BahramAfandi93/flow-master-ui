@@ -13,6 +13,7 @@ import {
 import {
   MAP_HEIGHT,
   MAP_WIDTH,
+  NAKHCHIVAN_VALUE,
   type Point,
   type RainMapReading,
   contourLabels,
@@ -198,15 +199,6 @@ const RainMapDialog = ({ open, onOpenChange, onSelect }: RainMapDialogProps) => 
               <clipPath id="rain-map-land">
                 <path d={toPath(mainland, true)} />
               </clipPath>
-              <pattern
-                id="rain-map-no-data"
-                width="8"
-                height="8"
-                patternUnits="userSpaceOnUse"
-                patternTransform="rotate(45)"
-              >
-                <path d="M0 0V8" stroke="#8793a0" strokeWidth="1.5" />
-              </pattern>
             </defs>
             <g clipPath="url(#rain-map-land)">
               <image
@@ -229,7 +221,7 @@ const RainMapDialog = ({ open, onOpenChange, onSelect }: RainMapDialogProps) => 
               ))}
             </g>
             <path d={toPath(mainland, true)} fill="none" stroke="#51606e" strokeWidth="1.3" />
-            <path d={toPath(nakhchivan, true)} fill="url(#rain-map-no-data)" stroke="#51606e" strokeWidth="1.3" />
+            <path d={toPath(nakhchivan, true)} fill={`rgb(${colorFor(NAKHCHIVAN_VALUE).join(",")})`} stroke="#51606e" strokeWidth="1.3" />
             <g className="pointer-events-none select-none" strokeLinejoin="round" style={{ paintOrder: "stroke" }}>
               {towns.map((town) => {
                 const { dx, dy, anchor } = LABEL_OFFSET[town.side];

@@ -208,7 +208,7 @@
     "belowLowest": "Past the {{line}} line, the lowest on the map. The real value may be lower.",
     "pastLine": "Past the {{line}} line, with no second line to interpolate from.",
     "outside": "Click inside the country border.",
-    "noLines": "The map has no lines in Nakhchivan, so there is no value to read.",
+    "nakhchivan": "The map has no lines in Nakhchivan, so {{value}} is used everywhere there.",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "mapLabel": "Rain intensity map. Click a point, or move the pin with the arrow keys.",
