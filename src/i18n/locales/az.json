@@ -192,5 +192,27 @@
     "infoText1": "Yağış intensivliyi dəyərləri tarixi meteoroloji məlumatlara əsaslanır və yağış suyu drenaj sistemlərinin layihələndirilməsində istifadə olunur.",
     "infoText2": "Geri dönüş dövrü (məsələn, 5-illik, 10-illik) müəyyən intensivlikdə yağış hadisələri arasındakı orta vaxtı göstərir.",
     "infoText3": "Kritik infrastruktur üçün daha yüksək geri dönüş dövrləri (15-20 il) tövsiyə olunur. Həmişə yerli qaydalarla yoxlayın."
+  },
+  "rainMap": {
+    "open": "Xəritədən seç",
+    "title": "Yağış intensivliyi xəritəsi",
+    "description": "Yerinizə klikləyin. Rəqəm yağış intensivliyi xanasına yazılacaq.",
+    "prompt": "Yerinizə klikləyin",
+    "promptDetail": "Tünd rəngli ərazilərdə yağış daha intensivdir.",
+    "selected": "Seçildi: {{value}}",
+    "noValue": "Burada qiymət yoxdur",
+    "onLine": "{{line}} xəttinin üzərində.",
+    "closeTo": "{{line}} səviyyəsinə yaxın.",
+    "between": "{{low}} və {{high}} arasında, interpolyasiya edilib.",
+    "aboveHighest": "Xəritədəki ən yüksək xətt olan {{line}} xəttindən kənarda. Həqiqi qiymət daha yüksək ola bilər.",
+    "belowLowest": "Xəritədəki ən aşağı xətt olan {{line}} xəttindən kənarda. Həqiqi qiymət daha aşağı ola bilər.",
+    "pastLine": "{{line}} xəttindən kənarda, interpolyasiya üçün ikinci xətt yoxdur.",
+    "outside": "Ölkə sərhədinin daxilinə klikləyin.",
+    "noLines": "Xəritədə Naxçıvan üçün xətt yoxdur, ona görə qiymət götürmək mümkün deyil.",
+    "zoomIn": "Böyüt",
+    "zoomOut": "Kiçilt",
+    "mapLabel": "Yağış intensivliyi xəritəsi. Nöqtəyə klikləyin və ya nişanı ox düymələri ilə hərəkət etdirin.",
+    "sea": "Xəzər dənizi",
+    "done": "Hazırdır"
   }
 }
