@@ -141,7 +141,7 @@ const BoxCulvertInputs = ({
         <Label>{t('calculator.material')}</Label>
         <Select value={material} onValueChange={setMaterial}>
           <SelectTrigger>
-            <SelectValue placeholder="Select material" />
+            <SelectValue placeholder={t('calculator.selectMaterial')} />
           </SelectTrigger>
           <SelectContent>
             {materials.map((m) => (
