@@ -192,5 +192,27 @@
     "infoText1": "Rain intensity values are based on historical meteorological data and are used for designing stormwater drainage systems.",
     "infoText2": "The return period (e.g., 5-year, 10-year) indicates the average time between rainfall events of a given intensity.",
     "infoText3": "For critical infrastructure, higher return periods (15-20 years) are recommended. Always verify with local regulations."
+  },
+  "rainMap": {
+    "open": "Select from map",
+    "title": "Rain intensity map",
+    "description": "Click your location. The number goes into the rain intensity field.",
+    "prompt": "Click your location",
+    "promptDetail": "Darker areas have more intense rain.",
+    "selected": "Selected: {{value}}",
+    "noValue": "No value here",
+    "onLine": "On the {{line}} line.",
+    "closeTo": "Close to the {{line}} level.",
+    "between": "Between {{low}} and {{high}}, interpolated.",
+    "aboveHighest": "Past the {{line}} line, the highest on the map. The real value may be higher.",
+    "belowLowest": "Past the {{line}} line, the lowest on the map. The real value may be lower.",
+    "pastLine": "Past the {{line}} line, with no second line to interpolate from.",
+    "outside": "Click inside the country border.",
+    "noLines": "The map has no lines in Nakhchivan, so there is no value to read.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "mapLabel": "Rain intensity map. Click a point, or move the pin with the arrow keys.",
+    "sea": "Caspian Sea",
+    "done": "Done"
   }
 }

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Calculator, RotateCcw } from "lucide-react";
 import { standardDiameters } from "@/lib/hydraulics";
 import { useTranslation } from "react-i18next";
+import RainIntensityInput from "./RainIntensityInput";
 
 interface CircularCulvertInputsProps {
   diameter: number;
@@ -102,17 +103,7 @@ const CircularCulvertInputs = ({
       </div>
 
       {/* Rain Intensity */}
-      <div className="space-y-2">
-        <Label htmlFor="rainIntensity">{t('calculator.rainIntensity')}</Label>
-        <Input
-          id="rainIntensity"
-          type="number"
-          step="1"
-          min="1"
-          value={rainIntensity}
-          onChange={(e) => setRainIntensity(Number(e.target.value))}
-        />
-      </div>
+      <RainIntensityInput value={rainIntensity} onChange={setRainIntensity} />
 
       {/* Calculation Area */}
       <div className="space-y-2">
