@@ -20,7 +20,6 @@ import {
   Draft,
   FormData,
   FormValue,
-  loadDraft,
   loadPipes,
   newDraft,
   newId,
@@ -28,7 +27,6 @@ import {
   pipesFromFile,
   pipesToFile,
   SavedPipe,
-  storeDraft,
   storePipes,
 } from "@/lib/pipeDrawing/store";
 import work, { PipeData, PipeResult, PipeSection, PipeSource, PipeValue } from "@/lib/pipeDrawing/work";
@@ -42,14 +40,12 @@ const nextPaint = () => new Promise((resolve) => setTimeout(resolve, 30));
 const PipeDrawing = () => {
   const { t } = useTranslation();
   const text = usePipeText();
-  const [draft, setDraft] = useState<Draft>(() => loadDraft(text(work.sample.name)));
+  const [draft, setDraft] = useState<Draft>(() => newDraft(text(work.sample.name)));
   const [pipes, setPipes] = useState<SavedPipe[]>(loadPipes);
   const [upload, setUpload] = useState<{ entities: unknown[]; sections: PipeSection[] } | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
   const [making, setMaking] = useState(false);
-
-  useEffect(() => storeDraft(draft), [draft]);
 
   // Another tab may change the list, and saving must not overwrite that
   useEffect(() => {

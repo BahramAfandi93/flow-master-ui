@@ -27,7 +27,6 @@ export interface Draft {
 export type FieldError = { kind: 'number' | 'points' } | { kind: 'range'; min: number; max: number };
 
 const OBJECTS_KEY = 'flowmaster-pipe-objects';
-const DRAFT_KEY = 'flowmaster-pipe-draft';
 
 export const fields: PipeField[] = work.groups.flatMap((group) => group.fields);
 
@@ -145,31 +144,6 @@ export const loadPipes = (): SavedPipe[] => {
 
 /** Throws when the browser has no room left or blocks storage. */
 export const storePipes = (pipes: SavedPipe[]): void => localStorage.setItem(OBJECTS_KEY, JSON.stringify(pipes));
-
-export const loadDraft = (name: string): Draft => {
-  const raw = readJson(DRAFT_KEY) as Draft | null;
-  if (!raw || typeof raw !== 'object') return newDraft(name);
-  const src = cleanSource(raw.src);
-  const resumable = raw.step === 'done' || (raw.step === 'ask' && src);
-  if (!resumable) return newDraft(name);
-  return {
-    id: String(raw.id ?? ''),
-    name: String(raw.name ?? name),
-    data: cleanData(raw.data),
-    step: raw.step,
-    question: Number.isInteger(raw.question) ? Math.max(0, raw.question) : 0,
-    seen: Array.isArray(raw.seen) ? raw.seen : [],
-    src,
-  };
-};
-
-export const storeDraft = (draft: Draft): void => {
-  try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-  } catch {
-    // The page still works, the draft is just not remembered
-  }
-};
 
 /** Same format as the original package, so its exported lists can be loaded here. */
 export const pipesToFile = (pipes: SavedPipe[]): string =>
