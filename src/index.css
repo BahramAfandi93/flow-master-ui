@@ -169,3 +169,38 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+/* Pipe drawing preview. The class names come from lib/pipeDrawing/work.js. */
+.pipe-preview {
+  display: block;
+  font: 500 14px theme("fontFamily.sans");
+  font-variant-numeric: tabular-nums;
+  --soil: 35 32% 82%;
+  --concrete: 215 12% 72%;
+  --gravel: 30 12% 55%;
+  --ground: 30 50% 35%;
+}
+.dark .pipe-preview {
+  --soil: 30 14% 30%;
+  --concrete: 215 10% 52%;
+  --gravel: 30 10% 42%;
+  --ground: 35 60% 65%;
+}
+.pipe-preview text { fill: hsl(var(--foreground)); }
+.pipe-preview .b { font-weight: 600; }
+.pipe-preview .soil { fill: hsl(var(--soil)); }
+.pipe-preview .cut { fill: hsl(var(--card)); }
+.pipe-preview .back { fill: hsl(var(--soil)); opacity: 0.55; }
+.pipe-preview .conc { fill: hsl(var(--concrete)); stroke: hsl(var(--foreground)); stroke-width: 1; }
+.pipe-preview .grav { fill: hsl(var(--gravel)); }
+.pipe-preview .pave { fill: hsl(var(--secondary)); }
+.pipe-preview .pipe { fill: hsl(var(--primary)); stroke: hsl(var(--foreground)); stroke-width: 1; }
+.pipe-preview .hole { fill: hsl(var(--card)); stroke: hsl(var(--foreground)); }
+.pipe-preview .surf { fill: none; stroke: hsl(var(--foreground)); stroke-width: 2; }
+.pipe-preview .gnd { fill: none; stroke: hsl(var(--ground)); stroke-width: 1.5; stroke-dasharray: 7 4; }
+.pipe-preview .low { fill: none; stroke: hsl(var(--destructive)); stroke-width: 2; }
+.pipe-preview .ax { fill: none; stroke: hsl(var(--muted-foreground)); stroke-dasharray: 12 4 2 4; }
+.pipe-preview .dm { fill: none; stroke: hsl(var(--foreground)); }
+.pipe-preview .flow { fill: none; stroke: hsl(var(--primary-foreground)); stroke-width: 2; }
+.pipe-preview text.on { fill: hsl(var(--primary-foreground)); }
+.pipe-preview text.lowt { fill: hsl(var(--secondary-foreground)); }

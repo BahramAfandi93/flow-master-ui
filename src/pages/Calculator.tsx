@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {Link} from "react-router-dom";
-import {Droplets, ArrowLeft, ChevronLeft} from "lucide-react";
+import {Droplets, ArrowLeft, ChevronLeft, ChevronRight, Ruler} from "lucide-react";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button";
 import StructureSelector, {StructureType} from "@/components/calculator/StructureSelector";
@@ -335,10 +335,24 @@ const Calculator = () => {
 
                 {/* Step 1: Structure Selection */}
                 {!structureType && (
-                    <StructureSelector
-                        selectedType={structureType}
-                        onSelect={setStructureType}
-                    />
+                    <>
+                        <StructureSelector
+                            selectedType={structureType}
+                            onSelect={setStructureType}
+                        />
+                        {/* The top menu is hidden on phones, so the drawing page is linked here too */}
+                        <Link
+                            to="/pipe-drawing"
+                            className="mt-6 flex items-center gap-4 bg-card border border-border p-6 hover:border-primary/50 hover:bg-muted/50 transition-all"
+                        >
+                            <Ruler className="w-6 h-6 text-primary shrink-0"/>
+                            <div className="flex-1">
+                                <h2 className="font-semibold text-foreground">{t('pipe.title')}</h2>
+                                <p className="text-sm text-muted-foreground">{t('pipe.promo')}</p>
+                            </div>
+                            <ChevronRight className="w-5 h-5 text-muted-foreground shrink-0"/>
+                        </Link>
+                    </>
                 )}
 
                 {/* Step 2: Input Form + Results */}

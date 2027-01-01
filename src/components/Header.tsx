@@ -26,6 +26,10 @@ const Header = () => {
                           className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                         {t('nav.calculator')}
                     </Link>
+                    <Link to="/pipe-drawing"
+                          className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                        {t('nav.pipeDrawing')}
+                    </Link>
                     <Link to="/rain-data"
                           className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                         {t('nav.rainData')}
