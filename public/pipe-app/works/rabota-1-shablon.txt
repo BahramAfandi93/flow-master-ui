@@ -6275,17 +6275,17 @@ Model
 350
 1A
   3
-1_Umumi gorunus
+1_Gen plan
+350
+F7C
+  3
+2_Umumi gorunus
 350
 F6F
   3
-2_Fasad ve kesikler
+3_Fasad ve kesikler
 350
 F76
-  3
-3_Gen plan
-350
-F7C
   3
 4_Hidroizolyasiya
 350
@@ -7159,11 +7159,11 @@ ezdxf_(420.00_x_297.00_MM)
 100
 AcDbLayout
   1
-1_Umumi gorunus
+2_Umumi gorunus
  70
 1
  71
-2
+3
  10
 -0.0
  20
@@ -7287,11 +7287,11 @@ ezdxf_(420.00_x_297.00_MM)
 100
 AcDbLayout
   1
-2_Fasad ve kesikler
+3_Fasad ve kesikler
  70
 1
  71
-3
+4
  10
 -0.0
  20
@@ -7415,11 +7415,11 @@ ezdxf_(594.00_x_420.00_MM)
 100
 AcDbLayout
   1
-3_Gen plan
+1_Gen plan
  70
 1
  71
-4
+2
  10
 -0.0
  20

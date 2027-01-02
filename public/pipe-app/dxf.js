@@ -1,5 +1,5 @@
-/* Reads and writes DXF files. Knows nothing about pipes.
-   Taken from the original "yol" package with the math and drawing unchanged. */
+/* DXF: чтение и запись. Общий файл для всех работ, про трубы ничего не знает. */
+{
 /* ---------- чтение ---------- */
 function decode(buf){
   const u=new Uint8Array(buf), head=new TextDecoder('latin1').decode(u.subarray(0,20000));
@@ -27,6 +27,7 @@ function parse(text){                                   // -> список об�
       if(sec==='ENTITIES'||sec==='TABLES')cur={t,g:{},p:[]};continue}
     if(!cur)continue;
     if(cur.t==='LWPOLYLINE'){if(c===10)cur.p.push([+v,0,0]);else if(c===20)cur.p[cur.p.length-1][1]=+v;else if(c===42&&cur.p.length)cur.p[cur.p.length-1][2]=+v}
+    else if(cur.t==='HATCH'){if(c===91)cur.h=1;else if(c===75)cur.h=0;else if(cur.h){if(c===10||c===11)cur.p.push([+v,0]);else if((c===20||c===21)&&cur.p.length)cur.p[cur.p.length-1][1]=+v}}
     if(c===3&&cur.t==='MTEXT')cur.g[3]=(cur.g[3]||'')+v;
     else if(!(c in cur.g))cur.g[c]=c===1||c===3||c===2||c===8?v.trimEnd():v.trim()}
   push(cur);
@@ -35,6 +36,7 @@ function parse(text){                                   // -> список об�
     if(e.t==='LINE')r.pts=[[n(10),n(20)],[n(11),n(21)]];
     else if(e.t==='LWPOLYLINE'||e.t==='POLYLINE'){const v=e.t==='POLYLINE'?e.v:e.p;r.pts=flat(v,(n(70)&1)===1).map(p=>e.t==='POLYLINE'&&(n(70)&8)?p:W(p,n(38)))}
     else if(e.t==='ARC'||e.t==='CIRCLE')r.pts=arc(n(10),n(20),n(40),e.t==='ARC'?n(50):0,e.t==='ARC'?n(51):360).map(p=>W(p,n(30)));
+    else if(e.t==='HATCH')r.hp=e.p.map(p=>W(p,n(30)));      // контур заливки: отдельно от линий
     else if(e.t==='SOLID')r.pts=[10,11,12,13].map(k=>W([n(k),n(k+10)],n(30)));
     else if(e.t==='TEXT'||e.t==='MTEXT'){r.text=plain((g[3]||'')+(g[1]||''));[r.x,r.y]=e.t==='MTEXT'?[n(10),n(20)]:W([n(10),n(20)],n(30));r.rot=e.t==='MTEXT'&&g[11]!==undefined?Math.atan2(n(21),n(11))*180/Math.PI:n(50)}
     return r})}}
@@ -60,9 +62,9 @@ class Writer{
   poly(pts,layer,close,lt){this.e('LWPOLYLINE',layer,this.lt(lt),['AcDbPolyline',90,pts.length,70,close?1:0,...pts.flatMap(p=>[10,N(p[0]),20,N(p[1])])])}
   circle(c,r,layer,lt){this.e('CIRCLE',layer,lt?[6,lt]:[],['AcDbCircle',10,N(c[0]),20,N(c[1]),30,'0.0',40,N(r)])}
   text(t,x,y,o={}){const{h=.25,al='BOTTOM_CENTER',rot=0,style='YAZI_I',layer='YAZI',w=1}=o,[v,a]=al.split('_');
-    this.e('TEXT',layer,[],['AcDbText',10,N(x),20,N(y),30,'0.0',40,N(h),1,t,...(rot?[50,N(rot)]:[]),...(w!==1?[41,N(w)]:[]),7,style,72,{LEFT:0,CENTER:1,RIGHT:2}[a],11,N(x),21,N(y),31,'0.0',100,'AcDbText',73,{BOTTOM:1,MIDDLE:2}[v]])}
-  mtext(t,x,y,h,w,o={}){const{style='YAZI',layer='YAZI',at=1,ls=1.05,rot=0,own,to}=o,ch=[...Array(Math.ceil(t.length/250)||1)].map((_,i)=>t.slice(i*250,i*250+250));
-    this.e('MTEXT',layer,[],['AcDbMText',10,N(x),20,N(y),30,'0.0',40,N(h),...(w?[41,N(w)]:[]),71,at,...ch.flatMap((c,i)=>[i<ch.length-1?3:1,c]),7,style,...(rot?[50,N(rot)]:[]),...(ls?[44,N(ls)]:[])],own,to)}
+    this.e('TEXT',layer,[],['AcDbText',10,N(x),20,N(y),30,'0.0',40,N(h),1,t,...(rot?[50,N(rot)]:[]),...(w!==1?[41,N(w)]:[]),7,style,72,{LEFT:0,CENTER:1,RIGHT:2}[a],11,N(x),21,N(y),31,'0.0',100,'AcDbText',73,{BOTTOM:1,MIDDLE:2,TOP:3}[v]])}
+  mtext(t,x,y,h,w,o={}){const{style='YAZI',layer='YAZI',at=1,ls=1.05,rot=0,own,to,mask}=o,ch=[...Array(Math.ceil(t.length/250)||1)].map((_,i)=>t.slice(i*250,i*250+250));
+    this.e('MTEXT',layer,[],['AcDbMText',10,N(x),20,N(y),30,'0.0',40,N(h),...(w?[41,N(w)]:[]),71,at,...ch.flatMap((c,i)=>[i<ch.length-1?3:1,c]),7,style,...(rot?[50,N(rot)]:[]),...(ls?[44,N(ls)]:[]),...(mask?[90,3,63,256,45,'1.1',441,0]:[])],own,to)}
   hatch(paths,pat,sc,layer,color,angle=0){const ar=pat==='AR-CONC',k=sc/.0008,rows=ar?ARC_.map(r=>[r[0],...r.slice(1).map(v=>v*k)]):[[45+angle,0,0,-3.175*sc*Math.SQRT1_2*Math.cos(angle*Math.PI/180)*1-3.175*sc*Math.SQRT1_2*Math.sin(angle*Math.PI/180),3.175*sc*Math.SQRT1_2*Math.cos(angle*Math.PI/180)-3.175*sc*Math.SQRT1_2*Math.sin(angle*Math.PI/180)]];
     this.e('HATCH',layer,color?[62,color]:[],['AcDbHatch',10,'0.0',20,'0.0',30,'0.0',210,'0.0',220,'0.0',230,'1.0',2,pat,70,0,71,0,91,paths.length,...paths.flatMap(p=>[92,3,72,0,73,1,93,p.length,...p.flatMap(q=>[10,N(q[0]),20,N(q[1])]),97,0]),75,1,76,1,52,N(angle),41,N(sc),77,0,78,rows.length,...rows.flatMap(r=>[53,N(r[0]),43,N(r[1]),44,N(r[2]),45,N(r[3]),46,N(r[4]),79,r.length-5,...r.slice(5).flatMap(v=>[49,N(v)])]),98,0])}
   dim(p1,p2,base,ang,style,lfac,text='<>',layer='OLCU'){            // размер с готовым блоком, засечки 1,2 мм
@@ -74,7 +76,7 @@ class Writer{
     for(const[p,q]of[[p1,s],[p2,e]]){const l=Math.hypot(q[0]-p[0],q[1]-p[1]),v=l>1e-9?[(q[0]-p[0])/l,(q[1]-p[1])/l]:n;this.line(P(p,v,.12),P(q,v,.12),'0','',rec,B)}
     for(const q of[s,e])this.e('INSERT',layer,[],['AcDbBlockReference',2,'_OBLIQUE',10,N(q[0]),20,N(q[1]),30,'0.0',41,'0.24',42,'0.24',...(ang?[50,N(ang)]:[])],rec,B);
     this.line(P(s,d,-.12),P(e,d,.12),'0','',rec,B);
-    this.mtext(text==='<>'?String(Math.round(L*lfac)):text,m[0],m[1],.25,0,{at:5,ls:0,rot:ang,layer,own:rec,to:B});
+    this.mtext(text==='<>'?String(Math.round(L*lfac)):text,m[0],m[1],.25,0,{at:5,ls:0,rot:ang,layer,own:rec,to:B,mask:1});
     for(const q of[s,p1,p2])this.e('POINT','Defpoints',[],['AcDbPoint',10,N(q[0]),20,N(q[1]),30,'0.0'],rec,B);
     B.push('0','ENDBLK','5',this.id(),'330',rec,'100','AcDbEntity','8','0','100','AcDbBlockEnd');
     this.e('DIMENSION',layer,[],['AcDbDimension',280,0,2,name,3,style,10,N(s[0]),20,N(s[1]),30,'0.0',11,N(m[0]),21,N(m[1]),31,'0.0',70,32,71,5,1,text,100,'AcDbAlignedDimension',13,N(p1[0]),23,N(p1[1]),33,'0.0',14,N(p2[0]),24,N(p2[1]),34,'0.0',50,N(ang),100,'AcDbRotatedDimension'])}
@@ -86,4 +88,17 @@ class Writer{
     const r=t.indexOf('\nBLOCK_RECORD\n'),re=t.indexOf('\n  0\nENDTAB\n',r)+1;t=t.slice(0,re)+this.rec.join('\n')+(this.rec.length?'\n':'')+t.slice(re);
     return t.replace(/(\$HANDSEED\n\s*5\n)\w+/,(_,a)=>a+this.id())}
 }
-export{decode,parse,Writer};
+/* ---------- ZIP: для DXF на claude.ai и для файла Excel; сжимает сам браузер ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^c>>>1:c>>>1;t[n]=c>>>0}return t})();
+/* files: [[имя, текст], ...] */
+async function zip(files,type='application/zip'){
+  const enc=new TextEncoder(),H=(n,f)=>{const b=new DataView(new ArrayBuffer(n));let p=0;f((v,k)=>{k===4?b.setUint32(p,v,true):b.setUint16(p,v,true);p+=k});return b.buffer},out=[],dir=[];let off=0,dl=0;
+  for(const[name,text]of files){
+    const data=enc.encode(text),nm=enc.encode(name);let c=~0;for(const b of data)c=CRC[(c^b)&255]^c>>>8;c=~c>>>0;
+    const pk=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+    const same=w=>{w(20,2);w(0x800,2);w(8,2);w(0,2);w(33,2);w(c,4);w(pk.length,4);w(data.length,4);w(nm.length,2);w(0,2)},at=off;
+    out.push(H(30,w=>{w(0x04034b50,4);same(w)}),nm,pk);off+=30+nm.length+pk.length;
+    dir.push(H(46,w=>{w(0x02014b50,4);w(20,2);same(w);w(0,2);w(0,2);w(0,2);w(0,4);w(at,4)}),nm);dl+=46+nm.length}
+  return new Blob([...out,...dir,H(22,w=>{w(0x06054b50,4);w(0,2);w(0,2);w(files.length,2);w(files.length,2);w(dl,4);w(off,4);w(0,2)})],{type})}
+window.DXF={decode,parse,Writer,zip};
+}
