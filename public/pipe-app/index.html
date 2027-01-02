@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Дорожные расчёты</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23ffe600%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%279%27 fill=%27none%27 stroke=%27%23151515%27 stroke-width=%275%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&family=Fira+Sans+Condensed:wght@600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>/* внутри другого сайта: без своей шапки, светлая */if(new URLSearchParams(location.search).has("embed")){document.documentElement.dataset.embed="";document.documentElement.dataset.theme="light"}</script>
+</head><body>
+<header><a id="site" href="#"></a><nav id="nav"></nav><div id="langs"></div></header>
+<main>
+<section class="top"><a id="back" href="#" hidden></a><h1 id="title"></h1><p id="note"></p><ol id="steps"></ol></section>
+<section id="wiz" aria-live="polite"></section>
+<section id="bar" class="bar" hidden>
+<label><span id="l-name"></span><input id="name" maxlength="80" autocomplete="off"></label>
+<button id="save" class="go"></button><button id="copy"></button></section>
+<section id="lib"><h2 id="l-list"></h2><p id="status" role="status"></p><ul id="list"></ul><div class="row"><button id="exp"></button><label class="btn"><input type="file" id="imp" accept=".json"><span id="impl"></span></label></div><p class="mut" id="move"></p></section>
+<div id="out" hidden>
+<div id="keys"></div>
+<section id="warn"></section>
+<section id="main"></section>
+<details id="more"><summary id="l-more"></summary><p class="xls"><button id="xls" hidden></button></p><div class="cols"><form id="form" autocomplete="off"></form><section id="res"></section></div></details>
+</div>
+</main>
+<footer id="foot"></footer>
+<dialog id="why" aria-labelledby="whyt"></dialog>
+<!-- каждая работа: один файл и одна строка здесь -->
+<script src="dxf.js"></script>
+<script src="excel.js"></script>
+<script src="works/rabota-1-raschet.js"></script>
+<script src="works/rabota-1.js"></script>
+<script src="works/rabota-1-chtenie.js"></script>
+<script src="works/rabota-1-chertezh.js"></script>
+<script src="works/rabota-1-voprosy.js"></script>
+<script src="works/rabota-2.js"></script>
+<script src="works/rabota-2-prichiny.js"></script>
+<script src="works/rabota-2-dannye.js"></script>
+<script src="works/rabota-2-raschet.js"></script>
+<script src="works/rabota-2-kuvet.js"></script>
+<script src="works/rabota-2-chertezh.js"></script>
+<script src="works/rabota-2-vvod.js"></script>
+<script src="mesto.js"></script>
+<script src="app.js"></script>
+</body></html>

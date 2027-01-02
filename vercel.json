@@ -3,7 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://flow-master.onrender.com/:path*"
+    },
+    {
+      "source": "/((?!api/|assets/|pipe-app/).*)",
+      "destination": "/index.html"
     }
   ]
 }
-

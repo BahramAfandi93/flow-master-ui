@@ -1,16 +1,20 @@
-/* Finds the road cross-sections and the pipe line in the uploaded DXF, by layer name.
-   Taken from the original "yol" package with the math and drawing unchanged. */
+/* Работа 1: что можно прочитать из DXF с поперечниками и планом (слои азербайджанской программы). */
+{
 const near=(a,b,e=.03)=>Math.abs(a-b)<e, r3=v=>Math.round(v*1000)/1000, r2=v=>Math.round(v*100)/100;
 const num=t=>/^[-−]?\d+(\.\d+)?$/.test(t)?+t.replace('−','-'):NaN;
 const cross=(a,b,c,d)=>{const x=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(Math.abs(x)<1e-9)return null;const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/x,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/x;return t>=0&&t<=1&&u>=0&&u<=1?[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]:null};
 
+/* подпись пикета поперечника: «KM: 0+555», «ПК: 12+340.00», «PK 12+340», «Piket 12+340» */
+const KM=/^\s*(?:KM|КМ|PK|ПК|Piket|Пикет)\.?\s*[:=]?\s*(\d+)\s*\+\s*(\d+(?:[.,]\d+)?)/i, lay=l=>l.replace(/^.*[|$]/,''), STA=e=>{const m=e.text&&KM.exec(e.text);return m&&/^En_Kes/i.test(lay(e.layer))?+m[1]*1000+ +m[2].replace(',','.'):NaN};
+const LAY={En_Kesik_Tebii_Zemin_H:'g',En_Kesik_Tebii_Zemin_Mesafe:'gx',En_Kes_Qirmizi_Yukseklik:'d',En_Kes_Qirmizi_Yukseklik_Mesafe:'dx'};
+/* что из нужного есть в файле: для понятного сообщения, когда поперечник не прочитан */
+const found=E=>{const has=new Set(E.filter(e=>e.text).map(e=>lay(e.layer)));return{km:[...new Set(E.map(STA).filter(isFinite))],layers:Object.keys(LAY).filter(l=>!has.has(l))}};
 function sections(E){
-  const T=E.filter(e=>e.text), km=T.filter(e=>/^\s*KM\s*[:=]/i.test(e.text)&&e.layer.startsWith('En_Kes')).map(e=>({e,station:(m=>m?+m[1]*1000+ +m[2]:NaN)(/(\d+)\s*\+\s*(\d+(?:\.\d+)?)/.exec(e.text))})).filter(s=>isFinite(s.station));
+  const T=E.filter(e=>e.text), km=T.map(e=>({e,station:STA(e)})).filter(s=>isFinite(s.station));
   const own=e=>{let b=null,bd=1e9;for(const s of km){const dx=Math.abs(e.x-s.e.x),dy=e.y-s.e.y;if(dx<60&&dy>-2&&dy<45&&dx+dy*3<bd){bd=dx+dy*3;b=s}}return b};
   const V=E.filter(e=>e.pts&&e.t!=='SOLID').flatMap(e=>e.pts.map(p=>[p[0],p[1],/Design/i.test(e.layer)]));
   for(const s of km)s.t={g:[],gx:[],d:[],dx:[]};
-  const LAY={En_Kesik_Tebii_Zemin_H:'g',En_Kesik_Tebii_Zemin_Mesafe:'gx',En_Kes_Qirmizi_Yukseklik:'d',En_Kes_Qirmizi_Yukseklik_Mesafe:'dx'};
-  for(const e of T){const k=LAY[e.layer],v=num(e.text);if(k&&isFinite(v))own(e)?.t[k].push({x:e.x,v})}
+  for(const e of T){const k=LAY[lay(e.layer)],v=num(e.text);if(k&&isFinite(v))own(e)?.t[k].push({x:e.x,v})}
   return km.map(s=>{const o=s.t, z=o.dx.find(p=>p.v===0)||o.gx[0]&&{x:o.gx[0].x-o.gx[0].v};if(!z)return null;
     // ось на самом чертеже: вершина проектной линии рядом с подписью 0.00
     const vx=V.filter(p=>p[1]>s.e.y&&p[1]<s.e.y+45&&Math.abs(p[0]-z.x)<32), c=vx.filter(p=>p[2]&&Math.abs(p[0]-z.x)<.45).sort((a,b)=>Math.abs(a[0]-z.x)-Math.abs(b[0]-z.x))[0], gx0=c?c[0]:z.x-.25;
@@ -39,7 +43,8 @@ function read(E){
     for(const[q,k]of[[A,-1],[B,1]])for(const e of loc)for(let i=1;i<e.pts.length;i++)for(const[a,b]of[[e.pts[i-1],e.pts[i]],[e.pts[i],e.pts[i-1]]]){
       const u=k*x(a),v=k*x(b);if(near(u,q.brow.x)&&near(v,q.toe)&&a[1]-b[1]>.2)d['m'+(k<0?'L':'R')]=Math.round((v-u)/(a[1]-b[1])*20)/20;
       if(e.pts.length>4&&near(u,q.edge.x)&&near(v,q.edge.x)&&b[1]-a[1]>.03&&b[1]-a[1]<.28)ex.curb=r2(b[1]-a[1])}
-    d.mL||=1.5;d.mR||=1.5;
+    // у трубы откос всегда 1:1,5; другой откос из файла остаётся в m0: по нему лежит кювет и рисуется прежняя линия
+    for(const k of['L','R']){const m=d['m'+k];if(m&&Math.abs(m-1.5)>.01)d['m0'+k]=m;d['m'+k]=1.5}
     const pv=E.filter(e=>e.t==='SOLID'&&/^K_.*Cross_Section/.test(e.layer)&&e.pts.every(p=>Math.abs(p[0]-s.x0)<32&&p[1]>s.y&&p[1]<s.y+45)).flatMap(e=>e.pts).filter(p=>Math.abs(x(p))<.03).map(p=>p[1]);
     if(pv.length&&y0!==null){const t=r2(y0-Math.min(...pv));if(t>.1&&t<2)d.pav=t}
     return{station:s.station,d,ex,plan:plan(E,lines,s,d)}});
@@ -67,4 +72,6 @@ function plan(E,lines,s,d){
     const hi=s=>near2.filter(e=>e.v>b.v+.3&&((e.x-S[0])*-u[1]+(e.y-S[1])*u[0])*s>.5).sort((a,c)=>Math.hypot(a.x-S[0],a.y-S[1])-Math.hypot(c.x-S[0],c.y-S[1]))[0],h1=hi(1),h2=hi(-1);
     o['end'+k2]={u,i:far?Math.round((b.v-far.v)/far.a*1000)/10:0,z:b.v,edge:h1&&h2?r3((h1.v+h2.v)/2):null}}
   return o}
-export{read};
+window.WORKS.find(w=>w.id==='rabota-1').read=read;
+window.CHTENIE1={sections,side,plan,found};                // нужны работе 2
+}
